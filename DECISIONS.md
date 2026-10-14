@@ -1,0 +1,205 @@
+# Decisions
+
+Design decisions for ForceRes-VLA. Where an entry here conflicts with the [technical brief](ForceRes-VLA%20Technical%20Brief.md), this file wins.
+
+**How to maintain:** add new entries at the bottom with the next ID. Never rewrite an accepted entry; add a new one and mark the old one `Superseded by D-0xx`. If a decision changes milestones or acceptance criteria, update [PLAN.md](PLAN.md) in the same change.
+
+## Index
+
+| ID | Area | Decision | Status |
+| --- | --- | --- | --- |
+| D-001 | Architecture | Base checkpoint must cover LIBERO-Goal | Accepted |
+| D-002 | Architecture | F/T at 20 Hz; H4 peak force from ground-truth substeps | Accepted |
+| D-003 | Architecture | Chunk-phase input; replanning interval N frozen at M1 | Accepted |
+| D-004 | Architecture | Per-task EKF process models | Accepted |
+| D-005 | Data | E3 "raw sensors" observation definition | Accepted |
+| D-006 | Data | Statistics and the "supported" rule | Accepted |
+| D-007 | Data | Train/dev/test seed splits; training range 25% wider | Accepted |
+| D-008 | Data | Storage: private checkpoints, public finals | Accepted |
+| D-009 | Deployment | ROS2 split: sensors in bridge, normalisation in ONNX | Accepted |
+| D-010 | Deployment | Parity tests per stage plus one chained | Accepted |
+| D-011 | Deployment | Closed-loop check: laptop, drawer, 1 seed × 50 | Accepted |
+| D-012 | Edge cases | EKF initialisation and gating-lockout recovery | Accepted |
+| D-013 | Edge cases | Action clipping, time-outs, force threshold | Accepted |
+| D-014 | Edge cases | Gravity compensation calibrated once offline | Accepted |
+| D-015 | Scope | No fixed deadline; M5 compute estimate | Accepted |
+| D-016 | Scope | Drawer vertical slice first; M7 in parallel | Accepted |
+| D-017 | Process | Living docs: DECISIONS.md, PLAN.md | Accepted |
+| D-018 | Tooling | uv, Python 3.12, pinned stack, CPU/CUDA torch extras | Accepted |
+| D-019 | Process | Local git first; private GitHub repo until M8; repo names | Accepted |
+
+---
+
+## D-001 · Base checkpoint must cover LIBERO-Goal
+2026-10-14 · Architecture · Accepted
+
+- **Context:** The brief links `smolvla_libero_object_ft`, which is fine-tuned on LIBERO-Object. All three tasks are from LIBERO-Goal. An Object-only checkpoint would probably fail because the tasks are out of distribution, and that would break the headroom gate for the wrong reason.
+- **Decision:** Use a SmolVLA checkpoint fine-tuned on LIBERO-Goal, or on all four LIBERO suites.
+- **Consequences:** M1 confirms the exact checkpoint name and records it here as an amendment.
+
+## D-002 · F/T at 20 Hz; H4 peak force from ground-truth substeps
+2026-10-14 · Architecture · Accepted
+
+- **Context:** robosuite runs about 25 physics substeps per 20 Hz control step, and `env.step` returns only the last one. Sensing at substep rate would need a hook into the sim loop and a two-rate pipeline in both Python and C++.
+- **Decision:** The F/T sensor model and processing pipeline run at 20 Hz everywhere. For H4, peak and mean contact force come from simulator ground truth at every physics substep. This is used for evaluation only and never enters the observation.
+- **Consequences:** The F/T rate in the brief's sensor table becomes 20 Hz. M1 confirms that ground-truth contact force can be read at substep resolution. The ground-truth leakage test also covers this force log.
+
+## D-003 · Chunk-phase input; replanning interval N frozen at M1
+2026-10-14 · Architecture · Accepted
+
+- **Context:** SmolVLA plays its action chunk open-loop between replans while the residual changes the trajectory underneath it.
+- **Decision:** Add "steps since last replan", normalised, to the residual observation, which becomes about 41-D. At the M1 gate, choose N from {5, 10} by baseline success on dev seeds and step time, then keep it fixed for all experiments.
+- **Consequences:** "Replan less often (larger N)" is no longer a fallback after M1, because changing N changes the MDP and invalidates trained residuals.
+
+## D-004 · Per-task EKF process models
+2026-10-14 · Architecture · Accepted
+
+- **Context:** The brief's single model (constant velocity plus a grasp-contact update) fits only the drawer. The plate is pushed, never grasped, so "end-effector plus fixed offset" doesn't hold. The knob rotates in place, and its position is uncertain only because of the 2 cm offset perturbation.
+- **Decision:** One EKF class with a per-task config:
+
+  | Task | Process model | Updates |
+  | --- | --- | --- |
+  | Drawer handle | Constant velocity | Vision + grasp contact |
+  | Plate centre | Constant velocity, process noise inflated while the contact flag is on | Vision only |
+  | Stove knob | Static (zero velocity, tiny process noise) | Vision only |
+
+- **Consequences:** Every task outputs the same shape: 6-D position and velocity plus the covariance diagonal. The network input size doesn't change between tasks.
+
+## D-005 · E3 "raw sensors" observation definition
+2026-10-14 · Data · Accepted
+
+- **Context:** H2 depends on E3 vs E4 being a fair comparison, and the brief didn't define E3's observation.
+- **Decision:** E3 uses the same sensor models as E4 (noise, bias, delay, dropout), with fusion removed:
+  - F/T: raw 6-D wrench in the sensor frame. No gravity compensation, bias tracking, filtering, contact flag or contact duration.
+  - Camera: the last received (u, v, depth), held through dropouts, plus a valid flag and the age since the last valid measurement. No back-projection to 3-D.
+  - Proprioception, VLA action, episode step and chunk phase are identical to E4.
+- **Consequences:** The observation size differs from E4. Each condition trains its own network, so this is fine.
+
+## D-006 · Statistics and the "supported" rule
+2026-10-14 · Data · Accepted
+
+- **Context:** Wilson intervals on 150 pooled episodes ignore seed-to-seed variance, so they come out too narrow.
+- **Decision:**
+  - Headline: Wilson 95% CI on the pooled 150 episodes (3 seeds × 50 test episodes).
+  - Per-seed success shown as points on every bar, plus a min/max-across-seeds column in the tables.
+  - A hypothesis is **supported** only if the intervals don't overlap **and** all 3 seeds point the same way. Otherwise it is reported as inconclusive.
+  - E1 is evaluated on the same 150 test episodes, so every condition has the same n.
+
+## D-007 · Train/dev/test seed splits; training range 25% wider
+2026-10-14 · Data · Accepted
+
+- **Context:** M1 tunes perturbation strength for the headroom gate. If that tuning used the final test episodes, E1's headline number would be tuned on the test set.
+- **Decision:**
+  - Three disjoint seed sets. **Train:** any seeds. **Dev:** 50 episodes per task, used for M1 tuning, gates and debugging. **Test:** 3 × 50 fixed seeds, used only in M6.
+  - Training range = evaluation range widened 25% in log space around ×1: each multiplier bound is raised to the power 1.25. The knob offset is widened linearly from 2 cm to 2.5 cm.
+
+    | Perturbation | Eval range (brief) | Train range |
+    | --- | --- | --- |
+    | Drawer friction / damping | ×0.5 – ×4 | ×0.42 – ×5.66 |
+    | Plate mass | ×0.5 – ×3 | ×0.42 – ×3.95 |
+    | Table friction | ×0.5 – ×2 | ×0.42 – ×2.38 |
+    | Knob position offset | ≤ 2 cm | ≤ 2.5 cm |
+    | Knob damping | ×1 – ×3 | ×1 – ×3.95 |
+
+  - Final E1 numbers are re-run on the test seeds in M6, not copied from M1.
+- **Consequences:** If the M1 headroom gate changes an evaluation range, its training range is recomputed with the same rule.
+
+## D-008 · Storage: private checkpoints, public finals
+2026-10-14 · Data · Accepted
+
+- **Decision:**
+  - **Private** Hugging Face Hub repo (working name `forceres-ckpt`): resumable checkpoints per run (model, optimizer, replay buffer, RNG), and the M3 rollout logs (one HDF5 file per episode: ground truth, clean signals, sensor-model outputs).
+  - Replay buffers are deleted once a run is final (about 180 MB each at 500k steps).
+  - **Public** Hub repo (working name `forceres-vla`): final policies, ONNX exports (normalisation included, see D-009) and result CSVs, published at M6 and M8.
+- **Consequences:** The M3 rollout logs double as inputs for the M7 parity tests.
+
+## D-009 · ROS2 split: sensors in bridge, normalisation in ONNX
+2026-10-14 · Deployment · Accepted
+
+- **Decision:**
+  - `sim_bridge` (Python): simulator, VLA **and the sensor models**. Header stamps hold the sim time when each measurement was taken, so the EKF handles delay from stamps.
+  - `/vla_action`: custom message with the 7-D action, episode step and chunk phase.
+  - `residual_controller` (C++): only the F/T pipeline, the EKF and the ONNX policy.
+  - Observation normalisation is built into the ONNX graph. C++ does no normalisation.
+  - Lockstep runs on `/clock` sim time.
+- **Why:** This matches a real robot, where the hardware produces noisy signals. The C++ node never sees ground truth, and a whole class of normalisation parity bugs disappears.
+
+## D-010 · Parity tests per stage plus one chained
+2026-10-14 · Deployment · Accepted
+
+- **Decision:**
+  - Fusion runs in float64 on both sides (NumPy and Eigen `double`).
+  - Per-stage tests take their inputs from the Python logs. The F/T pipeline and the EKF must match within **1e-6** absolute. Policy outputs must match within **1e-4** across PyTorch, Python ONNX Runtime and C++ ONNX Runtime.
+  - One chained test over a full logged episode, within **1e-4**.
+  - The contact flag must match exactly, except for samples within 1e-9 of a hysteresis threshold.
+
+## D-011 · Closed-loop check: laptop, drawer, 1 seed × 50
+2026-10-14 · Deployment · Accepted
+
+- **Context:** The laptop is an i5-8350U (4 cores / 8 threads) with 7.6 GB RAM and no GPU. SmolVLA on this CPU is estimated at 1–3 s per call, about 1 min per episode.
+- **Decision:** Run on the laptop, drawer task, one seed's E4 policy × 50 test episodes. It passes if the ROS2 success rate falls inside **that seed's** Python E4 Wilson CI on the same 50 test seeds. The VLA runs in fp32 on CPU, with bf16 as a documented fallback if RAM runs out. Expect an overnight run.
+
+## D-012 · EKF initialisation and gating-lockout recovery
+2026-10-14 · Edge cases · Accepted
+
+- **Decision:**
+  - Initialise at the nominal object position from the scene file (prior knowledge, not ground truth) with zero velocity. The covariance is sized to the perturbation range (e.g. σ = 2 cm for the knob, wider along the drawer axis).
+  - After **5 consecutive valid vision measurements** are rejected by the 99% gate, re-initialise the position from the current back-projected measurement, set velocity to 0 and reset the covariance.
+  - Log the reset count as an estimator metric alongside RMSE and NIS.
+  - The grasp-contact update (drawer) applies only while the contact flag is on **and** the gripper is closed beyond a threshold (from the encoder model).
+
+## D-013 · Action clipping, time-outs, force threshold
+2026-10-14 · Edge cases · Accepted
+
+- **Decision:**
+  - Clip the VLA + residual sum to the action bounds. The residual-magnitude penalty is computed on the residual before clipping.
+  - Time-outs count as **truncation**, not termination. `VecResidualVLA` passes `TimeLimit.truncated` through correctly, with a unit test.
+  - The force-penalty and H4 safety threshold for each task is the **95th percentile of peak contact force across the VLA's successful nominal episodes** (dev seeds), set in M1.
+
+## D-014 · Gravity compensation calibrated once offline
+2026-10-14 · Edge cases · Accepted
+
+- **Context:** Gripper mass doesn't change between episodes. Only object properties are perturbed.
+- **Decision:** Calibrate once, offline. Run a scripted free-space trajectory with about 20 wrist orientations through the sensor model, solve for mass, centre of mass and initial bias by least squares, and save the result to the fusion config. Python and C++ load the same file. Per-episode drift is handled only by the EMA bias tracker during non-contact phases.
+
+## D-015 · No fixed deadline; M5 compute estimate
+2026-10-14 · Scope · Accepted
+
+- **Decision:** No fixed deadline (portfolio project). Rough estimate: 3–5 GPU-hours per 300k-step run. With 36 runs in M5, that's about 110–180 GPU-hours, or 4–6 weeks of Kaggle quota.
+- **Consequences:** The measured M1 estimate replaces these numbers. Record it here as an amendment.
+
+## D-016 · Drawer vertical slice first; M7 in parallel
+2026-10-14 · Scope · Accepted
+
+- **Decision:**
+  - Order: drawer (E2 → E4 → E3 → E6, 3 seeds each) → mini-M6 on the drawer → plate → knob.
+  - **E2 gate per task:** if E2 doesn't beat E1 on dev seeds, skip the remaining conditions for that task and report it as having no residual headroom.
+  - M7 starts on the laptop after the drawer slice and runs in parallel with plate and knob training on Kaggle.
+- **Why:** A complete H1–H4 result on one task comes early, and laptop work doesn't compete with Kaggle quota.
+
+## D-017 · Living docs: DECISIONS.md, PLAN.md
+2026-10-14 · Process · Accepted
+
+- **Decision:** The brief is kept as the frozen original spec. This file holds decisions and [PLAN.md](PLAN.md) holds milestone status. Both are kept up to date as work goes on.
+
+## D-018 · uv, Python 3.12, pinned stack, CPU/CUDA torch extras
+2026-10-14 · Tooling · Accepted
+
+- **Context:** The brief asked for Python 3.10+ with every version pinned in M0. LeRobot 0.6.1 (current, Aug 2026) requires Python ≥ 3.12. Its `libero` extra pulls in `hf-libero 0.1.4`, which pins robosuite 1.4.0 and MuJoCo < 3.9.
+- **Decision:**
+  - uv with one `uv.lock` for the laptop, Colab and Kaggle. Python is pinned to 3.12 (`requires-python >=3.12,<3.13`).
+  - Key pins: lerobot 0.6.1, hf-libero 0.1.4, robosuite 1.4.0, mujoco 3.8.1, torch 2.11.0, torchvision 0.26.0, transformers 5.5.4, gymnasium 1.4.0, numpy 2.2.6.
+  - Torch comes through two mutually exclusive extras: `cpu` (laptop, CI) and `cu126` (Colab/Kaggle T4, sm_75). CUDA 12.6 is chosen over 12.8 because it tolerates older drivers.
+  - The simulator stack sits in a `sim` extra. CI installs only the core and dev dependencies, so the CPU maths tests stay fast.
+  - The `egl-probe` build (via robomimic) gets CMake 3.x as an extra build dependency, so no system CMake is needed. CMake 4 rejects its old `CMakeLists.txt`.
+  - `forceres.envs.headless.configure()` must run before LIBERO is imported. It writes `~/.libero/config.yaml` (LIBERO otherwise blocks on an interactive stdin prompt) and defaults `MUJOCO_GL` to `egl`.
+- **Consequences:** Every sim command is `uv run --extra sim --extra cpu|cu126 …`. The brief's fallback "pin the LeRobot commit hash" is covered by the lockfile. LIBERO assets download automatically on first use from the HF dataset `lerobot/libero-assets` into `~/.cache/libero/assets`.
+
+## D-019 · Local git first; private GitHub repo until M8; repo names
+2026-10-14 · Process · Accepted
+
+- **Decision:**
+  - The repo is local-only for now. No GitHub remote yet, so the M0 "CI is green" check is deferred until one is added. Until then the CI steps are replayed locally in a clean core-only environment.
+  - Once the repo is pushed it stays private until M8, then becomes public for the write-up.
+  - Names: GitHub `Prennoy99/forceres-vla`. Hugging Face: `forceres-ckpt` (private) and `forceres-vla` (public), created when first needed, under the user's HF account.
+- **Consequences:** Colab gets the code from a `git archive` tarball until the remote exists. The notebook also accepts a clone URL with a `GH_TOKEN` secret.

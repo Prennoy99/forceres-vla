@@ -1,0 +1,102 @@
+# Plan
+
+**Current milestone:** M0, in progress (laptop done; Colab run and CI remote pending) · **Last updated:** 2026-10-14
+
+Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
+
+## Execution order
+
+```
+M0 → M1 (gate) → M2 → M3 → M4 → M5a drawer → M6a drawer ─┬→ M5b plate → M5c knob → M6 full ─┬→ M8
+                                                          └→ M7 ROS2 + C++ (laptop) ──────────┘
+```
+
+M7 runs on the laptop in parallel with Kaggle training (D-016).
+
+## Status
+
+| ID | Milestone | Status | Runs on |
+| --- | --- | --- | --- |
+| M0 | Scaffold and environment | In progress | Laptop, Colab |
+| M1 | Baseline and feasibility (gate) | Not started | Colab, Kaggle |
+| M2 | Sensor models | Not started | Laptop |
+| M3 | Fusion layer | Not started | Laptop |
+| M4 | Residual RL infrastructure | Not started | Colab, Kaggle |
+| M5a | Training: drawer | Not started | Kaggle |
+| M6a | Evaluation: drawer | Not started | Kaggle |
+| M5b/c | Training: plate, knob | Not started | Kaggle |
+| M6 | Full evaluation and analysis | Not started | Kaggle, laptop |
+| M7 | ROS2 + C++ deployment | Not started | Laptop |
+| M8 | Write-up | Not started | Laptop |
+
+## Milestones
+
+### M0 · Scaffold and environment
+- Run `git init`, create the repo skeleton from the brief, set up CI (lint plus an empty test), and pin every version.
+- Install LeRobot + LIBERO and get headless rendering working on Colab and the laptop.
+- Create `results/gpu_hours.csv` for the GPU-hours log.
+- **Accept:** one LIBERO episode runs and saves a video on both machines; CI is green.
+
+| Check | Result |
+| --- | --- |
+| Repo skeleton, `uv.lock`, pinned versions (D-018) | Done |
+| `results/gpu_hours.csv` created | Done |
+| Laptop: headless episode + video | **Pass.** EGL (Mesa), `libero_goal` task 0, 100 steps, 41.8 ms/step mean (p95 51.3 ms), 256×256 frames verified visually |
+| Colab: headless episode + video | Pending: run `notebooks/m0_smoke_colab.ipynb` on a T4 |
+| CI green | Deferred (D-019): no remote yet. CI steps replayed locally in a clean core-only env: ruff and 3 tests pass |
+
+### M1 · Baseline and feasibility (gate)
+Use **dev seeds** for all of it (D-007).
+- [ ] Find and record the name of a SmolVLA checkpoint that covers LIBERO-Goal (D-001)
+- [x] Confirm the exact LIBERO-Goal names for the three tasks. Found in M0 (`libero_goal` task IDs): 0 `open_the_middle_drawer_of_the_cabinet`, 5 `push_the_plate_to_the_front_of_the_stove`, 7 `turn_on_the_stove`
+- [ ] Confirm the F/T sensor attribute name, and that its values change on contact
+- [ ] Confirm ground-truth contact force can be read at substep resolution (D-002)
+- [ ] Find the episode step limit for LIBERO-Goal (D-013). M0 note: LeRobot 0.6.1 uses 300 for `libero_goal`, and `LiberoEnv.step` always returns `truncated=False`, so our wrapper must apply the time limit itself
+- [ ] Implement the perturbations, using the train and eval ranges from D-007
+- [ ] Run the nominal and perturbed baselines (50 dev episodes per task) and pass the headroom gate, adjusting strengths or tasks if needed
+- [ ] Choose N from {5, 10} and freeze it (D-003)
+- [ ] Set each task's force threshold to the p95 of E1's successful nominal peak force (D-013)
+- [ ] Measure the time per VLA call and per env step, and write the M5 GPU-hour estimate (replaces the rough one in D-015)
+- **Accept:** baseline table with CIs; headroom gate passed; estimate written. Stop and report if the estimate exceeds the quota.
+
+### M2 · Sensor models
+- Noise, bias drift, delay, dropout and occlusion at 20 Hz (D-002), all scaled by the global multiplier k.
+- **Accept:** statistical unit tests for each effect; plots of clean vs modelled signals for one episode.
+
+### M3 · Fusion layer
+- F/T pipeline with offline gravity calibration (D-014), and contact detection.
+- EKF with per-task models (D-004), initialisation and lockout reset (D-012), and delay handling from timestamps.
+- Rollout logs (HDF5) uploaded to the private Hub repo (D-008).
+- **Accept:** EKF RMSE clearly below raw vision error; NIS inside its 95% band most of the time; reset count reported; contact-detection precision and recall reported; CPU-only tests pass.
+
+### M4 · Residual RL infrastructure
+- `VecResidualVLA` with batched VLA calls and the chunk-phase input (D-003). Clip after the sum (D-013).
+- E2, E3 (D-005) and E4 observation builders, plus the ground-truth leakage test.
+- Truncation unit test (D-013); checkpoint and resume via the private Hub repo (D-008).
+- **Accept:** with the residual forced to zero, success matches E1 within its CI; a killed run resumes correctly; a short E2 run on the drawer shows learning progress.
+
+### M5 · Training (task by task, D-016)
+- For each task: E2 → E4 → E3 → E6, 3 seeds each. After the E2 runs, apply the E2 gate on dev seeds.
+- Order: M5a drawer → M5b plate → M5c knob.
+- **Accept (per task):** checkpoints on the Hub, training curves logged, GPU-hours recorded.
+
+### M6 · Evaluation and analysis
+- M6a: drawer only, as soon as M5a finishes. Then M6 covers all tasks.
+- Test seeds are used only here (D-007). E1 is re-run on test seeds. Statistics follow D-006. Run the E5 noise sweep, the force analysis (ground-truth substep peaks, D-002), figures and GIFs.
+- **Accept:** one CSV with all results; every figure generated by one script; each hypothesis marked supported, not supported or inconclusive, with the evidence.
+
+### M7 · ROS2 + C++ deployment
+- Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
+- Parity tests per D-010; closed-loop check per D-011; latency benchmark (p50/p95/p99).
+- **Accept:** parity within tolerance; closed-loop success inside that seed's Python E4 CI; latency table reported.
+
+### M8 · Write-up
+- README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
+
+## Open items
+- **M0:** run the Colab smoke notebook (user action).
+- **M0:** create the GitHub remote when ready, then confirm CI is green (D-019).
+
+## Change log
+- 2026-10-14: Plan created from the brief and a design review (D-001 to D-017).
+- 2026-10-14: M0 started. Toolchain (D-018) and repo hosting (D-019) decided; laptop smoke test passes.
