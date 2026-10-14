@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Run outputs (results/ tables and figures are committed; raw outputs are not)
+outputs/
+runs/
+wandb/
+*.mp4
+*.gif
+*.hdf5
+*.h5
+*.ckpt
+*.pt
+*.onnx
+
+# ROS2 / C++
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Local
+.env
