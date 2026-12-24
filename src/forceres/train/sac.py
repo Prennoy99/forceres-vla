@@ -4,11 +4,13 @@ Changes for learning a correction to a policy that already works:
 - The policy starts as "no correction", and the warm-up explores closely around that.
 - The policy stays frozen until the critic has learned something. Otherwise it follows random
   value estimates and gives up the good starting point within a few hundred updates.
+- Some robots keep the near-zero corrections of the warm-up for the whole run. The buffer then
+  always holds the behaviour that already works, also when the policy goes through a bad phase.
 - The entropy bonus is left out of the critic's targets. The policy is narrow, so its entropy is
   negative, and over 200 steps the bonus would add up to several times the +1 for success.
 - An anchor pulls the policy towards zero correction. Without it, noise in the critic moves the
   policy in directions that make no difference to the reward.
-- The critic starts at exactly zero, because an initial offset fades slowly at gamma = 0.995. It
+- The critic starts at exactly zero, because an initial offset fades slowly at a high gamma. It
   uses layer normalisation, which limits overestimation for unseen actions.
 - Waiting robots are left out of the replay buffer and of the input statistics.
 """
@@ -100,13 +102,20 @@ class ResidualSAC(SAC):
         policy_learning_rate: float = 3e-4,
         ent_learning_rate: float = 3e-4,
         anchor: float = 0.0,
+        base_share: float = 0.0,
         **kwargs,
     ) -> None:
         self.anchor, self.ent_learning_rate = anchor, ent_learning_rate
         self.policy_starts, self.policy_learning_rate = policy_starts, policy_learning_rate
         self.initial_std, self.warmup_noise = initial_std, warmup_noise
         self.warmup_correlation, self.warmup_state = warmup_correlation, None
+        self.base_share = base_share
         super().__init__(*args, **kwargs)
+
+    @property
+    def base_robots(self) -> int:
+        """The first so many robots do not follow the policy."""
+        return round(self.base_share * self.n_envs)
 
     def _setup_model(self) -> None:
         super()._setup_model()
@@ -164,8 +173,14 @@ class ResidualSAC(SAC):
                 self.logger.record(f"train/{name}", float(np.mean(values)))
 
     def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
-        if self.num_timesteps >= learning_starts:
-            return super()._sample_action(learning_starts, action_noise, n_envs)
+        small = self._small_corrections(n_envs)
+        if self.num_timesteps < learning_starts:
+            return small, small
+        action, _ = super()._sample_action(learning_starts, action_noise, n_envs)
+        action[: self.base_robots] = small[: self.base_robots]
+        return action, action
+
+    def _small_corrections(self, n_envs: int) -> np.ndarray:
         rho = self.warmup_correlation
         shape = (n_envs, *self.action_space.shape)
         fresh = self.warmup_noise * np.random.standard_normal(shape)  # noqa: NPY002, as in SB3
@@ -173,8 +188,7 @@ class ResidualSAC(SAC):
             self.warmup_state = fresh
         else:  # same spread at every step, but correlated in time
             self.warmup_state = rho * self.warmup_state + np.sqrt(1 - rho**2) * fresh
-        action = np.clip(self.warmup_state, -1.0, 1.0).astype(np.float32)
-        return action, action
+        return np.clip(self.warmup_state, -1.0, 1.0).astype(np.float32)
 
 
 def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -> ResidualSAC:
@@ -200,6 +214,7 @@ def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -
         policy_learning_rate=cfg["policy_learning_rate"],
         ent_learning_rate=cfg["ent_learning_rate"],
         anchor=cfg["anchor"],
+        base_share=cfg["base_share"],
         seed=seed,
         device=device,
     )

@@ -17,6 +17,7 @@ sac:
   warmup_steps: 10000          # zero correction plus slowly varying noise
   warmup_noise: 0.1            # 0.3 pushes the hand several cm off course between two VLA plans
   warmup_correlation: 0.9      # step to step, so that a push lasts long enough to matter
+  base_share: 0.25             # robots that keep the warm-up's small corrections throughout
   policy_starts: 20000         # until then only the critic learns
   initial_std: 0.1
   learning_rate: 0.0003        # critic
@@ -26,7 +27,7 @@ sac:
   # Few large updates instead of many small ones: an update takes about 24 ms on the server
   # whatever its batch size. Each stored step is still used about 256 times.
   batch_size: 1024
-  gamma: 0.995                 # episodes last up to 300 steps
+  gamma: 0.99                  # looks about 5 s ahead
   tau: 0.005
   updates_per_step: 0.25       # gradient steps per environment step
   net_arch: [256, 256]

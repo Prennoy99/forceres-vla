@@ -87,9 +87,11 @@ class RunCallback(BaseCallback):
         self.last_policy = self.model.num_timesteps
 
     def _on_step(self) -> bool:
-        for info in self.locals["infos"]:
+        for robot, info in enumerate(self.locals["infos"]):
             if "summary" in info:
-                self.log.write({"timesteps": self.num_timesteps} | info["summary"])
+                follows_policy = int(robot >= self.model.base_robots)
+                row = {"timesteps": self.num_timesteps, "follows_policy": follows_policy}
+                self.log.write(row | info["summary"])
         return True
 
     def _on_rollout_start(self) -> None:

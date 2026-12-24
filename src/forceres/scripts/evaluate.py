@@ -82,14 +82,14 @@ def main() -> None:
     jobs = []  # (label, task, condition, policy, wrapper config)
     if args.zero:
         for task in args.tasks:
-            jobs.append(({"policy": "vla", "steps": 0}, task, "fused", None, cfg))
+            jobs.append(({"policy": "vla", "trained_steps": 0}, task, "fused", None, cfg))
     for run in args.runs:
         folder = REPO_ROOT / "outputs/train" / run
         saved = json.loads((folder / "config.json").read_text())
         files = sorted((folder / "policies").glob("step_*.npz"))
         steps = [int(f.stem.split("_")[1]) for f in files]
         for i in sorted({int(np.argmin(np.abs(np.array(steps) - at))) for at in args.at or steps}):
-            label = {"policy": run, "steps": steps[i]}
+            label = {"policy": run, "trained_steps": steps[i]}
             policy = ResidualPolicy.load(files[i])
             jobs.append((label, saved["task"], saved["condition"], policy, saved["config"]))
 
@@ -121,7 +121,7 @@ def main() -> None:
             summary.append(summarise(label, rows))
             s = summary[-1]
             print(
-                f"{task:6} {label['policy']:24} {label['steps']:>7} steps: "
+                f"{task:6} {label['policy']:24} {label['trained_steps']:>7} steps: "
                 f"{s['successes']}/{s['episodes']} (CI {s['ci_low']:.2f}-{s['ci_high']:.2f}), "
                 f"correction {s['mean_correction']:.3f}, {time.time() - start:.0f}s",
                 flush=True,

@@ -28,6 +28,7 @@ SAC = {
     "policy_learning_rate": 3e-4,
     "ent_learning_rate": 3e-4,
     "anchor": 0.0,
+    "base_share": 0.0,
     "learning_rate": 3e-4,
     "buffer_size": 1000,
     "batch_size": 32,
@@ -187,3 +188,15 @@ def test_policy_learns_which_way_to_push():
     obs = model.get_vec_normalize_env().normalize_obs(buffer.observations[:50, 0])
     action = model.predict(obs, deterministic=True)[0].mean(axis=0)
     assert action[0] > 0.3 and action[0] > 2 * np.abs(action[1:]).max()
+
+
+def test_some_robots_keep_the_small_corrections():
+    model = model_for_tests(warmup_steps=0, warmup_noise=0.01, base_share=0.25)
+    model._setup_learn(100)
+    model.actor.mu.bias.data.fill_(2.0)  # a policy that pushes hard
+    model.num_timesteps, model.n_envs = 1000, 12
+    model._last_obs = np.zeros((12, SENSED + 9), np.float32)
+    action, stored = model._sample_action(0, None, 12)
+    np.testing.assert_array_equal(action, stored)
+    assert model.base_robots == 3
+    assert np.abs(action[:3]).max() < 0.1 and action[3:].min() > 0.5
