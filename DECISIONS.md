@@ -33,7 +33,9 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-023 | Architecture | Replanning interval N = 10 (completes D-003) | Accepted |
 | D-024 | Scope | Perturbation definitions and ranges after the headroom gate; knob task put on hold | Accepted |
 | D-025 | Data | Contact force averaged over one control step for H4 and the force penalty | Accepted |
-| D-026 | Data | Sensor model details the brief leaves open; k scales noise, not timing | Proposed |
+| D-026 | Data | Sensor model details the brief leaves open; k scales noise, not timing | Accepted |
+| D-027 | Data | M3 rollout logs stay on the server and laptop for now | Accepted |
+| D-028 | Architecture | Contact update: the object moves with the hand, for drawer and plate (amends D-004, D-012) | Proposed |
 
 ---
 
@@ -288,10 +290,10 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** The force penalty and H4 react to sustained pushing, which the residual can control, and not to solver spikes.
 
 ## D-026 · Sensor model details the brief leaves open; k scales noise, not timing
-2026-12-24 · Data · Proposed
+2026-12-24 · Data · Accepted
 
 - **Context:** The brief gives the main sensor values and says that all parameters scale with k. Some values were missing, and scaling delays would give half steps at k = 0.5 and change what "delay" means between conditions.
-- **Decision (proposed)**, in `configs/sensors.yaml`:
+- **Decision**, in `configs/sensors.yaml`:
   - k scales noise, bias, drift and dropout. Rates and delays stay fixed. Dropout is capped at 95% (occlusion at k = 4 would be 200%).
   - Force/torque bias: a random offset per episode (0.5 N, 0.02 Nm) plus a random walk of 0.03 N and 0.0012 Nm per step, about 0.5 N after a full episode.
   - A lost force sample repeats the last received value and is flagged. A lost image simply never arrives.
@@ -300,3 +302,20 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - Tracked points: centre of the drawer's handle bar, plate centre, centre of the knob's grip. The camera is `agentview`.
   - Every sensor has its own random stream, so the same seed gives the same draws for every k and every condition.
 - **Consequences:** At k = 1 a camera measurement is off by about 12 mm in 3-D. That is the raw vision error the EKF has to beat in M3.
+
+## D-027 · M3 rollout logs stay on the server and laptop for now
+2026-12-24 · Data · Accepted
+
+- **Context:** D-008 stores rollout logs in a private Hugging Face repo. That made sense with short-lived Colab and Kaggle sessions. The server (D-020) keeps its files, and the logs are small.
+- **Decision:** Keep the logs in `outputs/rollouts/` on the server, copied to the laptop with `scripts/sync_server.sh pull`. A Hugging Face repo is created when checkpoints or public results need one.
+
+## D-028 · Contact update: the object moves with the hand, for drawer and plate
+2026-12-24 · Architecture · Proposed · amends D-004 and D-012
+
+- **Context:** D-004 and D-012 planned a contact update for the drawer only: handle position = hand position plus a fixed offset, used while the gripper is closed. The recorded episodes don't fit that. The VLA hooks the handle with open fingers (gap about 78 mm), so the "gripper closed" condition would never be met. The plate, planned as vision only, moves at almost the same speed as the hand while it is dragged.
+- **Decision:**
+  - While the contact flag is on and the hand is within a set distance of the estimate (5 cm drawer, 9 cm plate), the EKF gets the hand's velocity as a measurement of the object's velocity. It is gated like a camera measurement. The gripper-closed condition is dropped.
+  - Contact is decided on the unfiltered load (3 N on, 1.5 N off), so the filter adds no delay. The output wrench uses a first-order 3 Hz low-pass, which has less lag than the brief's second-order filter and doesn't overshoot.
+  - Of the offline calibration (D-014), only the mass and centre of mass are used. Each episode has its own bias (D-026), which the running average finds.
+- **Evidence:** On the tuning episodes (10000-10009), RMSE fell from 7.7 mm with the fixed offset to 6.5 mm on the drawer, and from 16.7 mm with the camera only to 10.0 mm on the plate. Results on the 20 held-out episodes are in `results/m3/fusion_scores.csv`.
+- **Consequences:** The rule is wrong when the plate slips, pops up or flips under the hand. Those short events cause most of the large errors and the resets, mainly in failed episodes. All settings are in `configs/fusion.yaml`.

@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M2, finished and waiting for confirmation of D-026. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
+**Current milestone:** M3 finished, D-028 to be confirmed. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -19,8 +19,8 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | --- | --- | --- | --- |
 | M0 | Scaffold and environment | In progress | Laptop, server |
 | M1 | Baseline and feasibility (gate) | Done | Server |
-| M2 | Sensor models | Awaiting confirmation | Laptop |
-| M3 | Fusion layer | Not started | Laptop |
+| M2 | Sensor models | Done | Laptop |
+| M3 | Fusion layer | Finished, to be confirmed | Laptop |
 | M4 | Residual RL infrastructure | Not started | Server |
 | M5a | Training: drawer | Not started | Server |
 | M6a | Evaluation: drawer | Not started | Server |
@@ -86,8 +86,26 @@ Use **dev seeds** for all of it (D-007).
 ### M3 · Fusion layer
 - F/T pipeline with offline gravity calibration (D-014), and contact detection.
 - EKF with per-task models (D-004), initialisation and lockout reset (D-012), and delay handling from timestamps.
-- Rollout logs (HDF5) uploaded to the private Hub repo (D-008).
+- Rollout logs (HDF5) in `outputs/rollouts/` on the server and laptop (D-027).
 - **Accept:** EKF RMSE clearly below raw vision error; NIS inside its 95% band most of the time; reset count reported; contact-detection precision and recall reported; CPU-only tests pass.
+
+Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings fixed (30 perturbed episodes recorded per task).
+
+| Check | Drawer | Plate |
+| --- | --- | --- |
+| Position RMSE, fused | **6.6 mm** | **12.0 mm** |
+| Position RMSE, raw camera, fresh images only | 12.8 mm | 13.3 mm |
+| Position RMSE, raw camera, last image held at every step | 13.6 mm | 19.1 mm |
+| Position RMSE, EKF without the contact update | 7.3 mm | 21.0 mm |
+| Median error, fused | 5.6 mm | 7.8 mm |
+| NIS inside its 95% band | 96.6% (mean 2.75, ideal 3) | 93.4% (mean 3.13) |
+| EKF resets in 20 episodes | 0 | 6 |
+| Contact detection against the present moment, precision / recall | 0.96 / 0.98 | 0.94 / 0.97 |
+| Same, allowing for the sensor's one-step delay | 0.97 / 1.00 | 0.97 / 1.00 |
+
+- **Acceptance:** pass for the drawer. The plate is clearly below the held camera value, but only slightly below a single fresh image. Its large errors are short events where the plate pops up or flips, mostly in failed episodes. It was not re-tuned on the held-out episodes.
+- **Gravity calibration** (`configs/ft_calibration.yaml`): 0.491 kg against 0.520 kg in the simulator, centre of mass 150 mm against 142 mm. The 0.3 N error is below the contact threshold.
+- **Figures:** `results/figures/fusion_drawer_10011.png`, `fusion_plate_10011.png`.
 
 ### M4 · Residual RL infrastructure
 - `VecResidualVLA` with batched VLA calls and the chunk-phase input (D-003). Clip after the sum (D-013).
@@ -123,3 +141,5 @@ Use **dev seeds** for all of it (D-007).
 - 2026-12-24: M1 started. Base checkpoint chosen (D-021); force sensor and substep contact force confirmed.
 - 2026-12-24: M1 measurements finished. N = 10 frozen (D-023). Perturbation ranges, knob on hold (D-024) and the force measure (D-025) are proposed.
 - 2026-12-24: D-024 and D-025 accepted, M1 done. M2 sensor models finished; details proposed in D-026.
+- 2026-12-24: D-026 and D-027 accepted, M2 done. M3 started.
+- 2026-12-24: M3 fusion layer finished. The contact update is changed from the plan (D-028, proposed).

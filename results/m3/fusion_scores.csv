@@ -1,0 +1,5 @@
+task,variant,episodes,rmse_mm,median_mm,rmse_in_contact_mm,raw_camera_mm,raw_camera_held_mm,nis_mean,nis_inside_95,resets,contact_precision,contact_recall,contact_precision_now,contact_recall_now
+drawer,fusion,20,6.621,5.631,6.437,12.828,13.619,2.745,0.966,0,0.97,0.999,0.955,0.978
+drawer,camera only,20,7.333,6.137,7.931,12.828,13.619,2.754,0.962,0,0.97,0.999,0.955,0.978
+plate,fusion,20,12.012,7.768,13.37,13.274,19.082,3.126,0.934,6,0.966,1.0,0.938,0.967
+plate,camera only,20,21.024,8.865,23.739,13.274,19.082,3.403,0.916,9,0.966,1.0,0.938,0.967
