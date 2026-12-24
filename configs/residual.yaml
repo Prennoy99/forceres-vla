@@ -21,7 +21,7 @@ sac:
   policy_starts: 20000         # until then only the critic learns
   initial_std: 0.1
   learning_rate: 0.0003        # critic
-  policy_learning_rate: 0.0001
+  policy_learning_rate: 0.00003
   anchor: 0.02                 # weight of the mean squared correction in the policy's objective
   buffer_size: 300000
   # Few large updates instead of many small ones: an update takes about 24 ms on the server
