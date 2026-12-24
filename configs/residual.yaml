@@ -19,10 +19,12 @@ sac:
   initial_std: 0.2
   learning_rate: 0.0003
   buffer_size: 300000
-  batch_size: 256
+  # Few large updates instead of many small ones: an update takes about 24 ms on the server
+  # whatever its batch size. Each stored step is still used about 256 times.
+  batch_size: 1024
   gamma: 0.995                 # episodes last up to 300 steps
   tau: 0.005
-  updates_per_step: 1.0        # gradient steps per environment step
+  updates_per_step: 0.25       # gradient steps per environment step
   net_arch: [256, 256]
   ent_coef: auto_0.01          # small, because the reward is mostly the final +1
   target_entropy: -6.0
