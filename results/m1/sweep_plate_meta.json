@@ -1,0 +1,27 @@
+{
+  "code_version": "0c4cce809031-dirty",
+  "command": {
+    "name": "sweep_plate",
+    "conditions": [
+      "fix:plate_mass=10",
+      "fix:plate_mass=40",
+      "fix:plate_mass=100",
+      "fix:slide_friction=0.3",
+      "fix:slide_friction=3",
+      "fix:plate_mass=40,slide_friction=2"
+    ],
+    "tasks": [
+      "plate"
+    ],
+    "replan": [
+      10
+    ],
+    "episodes": 10,
+    "workers": 4,
+    "videos": false,
+    "out": "m1"
+  },
+  "ranges": {},
+  "wall_clock_s": 281,
+  "workers": 4
+}

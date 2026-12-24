@@ -1,0 +1,26 @@
+{
+  "code_version": "0c4cce809031-dirty",
+  "command": {
+    "name": "sweep_drawer",
+    "conditions": [
+      "fix:drawer_friction_n=40",
+      "fix:drawer_friction_n=80",
+      "fix:drawer_damping=4",
+      "fix:drawer_damping=10",
+      "fix:drawer_damping=20"
+    ],
+    "tasks": [
+      "drawer"
+    ],
+    "replan": [
+      10
+    ],
+    "episodes": 10,
+    "workers": 4,
+    "videos": false,
+    "out": "m1"
+  },
+  "ranges": {},
+  "wall_clock_s": 231,
+  "workers": 4
+}

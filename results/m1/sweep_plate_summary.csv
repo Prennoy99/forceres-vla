@@ -1,0 +1,7 @@
+task,condition,replan,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_force_p95_success_n
+plate,fix:plate_mass=10,10,10,7,0.7,0.397,0.892,135.7,205.7
+plate,fix:plate_mass=40,10,10,0,0.0,0.0,0.278,,
+plate,fix:plate_mass=100,10,10,0,0.0,0.0,0.278,,
+plate,fix:slide_friction=0.3,10,10,5,0.5,0.237,0.763,102.2,123.3
+plate,fix:slide_friction=3,10,10,0,0.0,0.0,0.278,,
+plate,"fix:plate_mass=40,slide_friction=2",10,10,0,0.0,0.0,0.278,,

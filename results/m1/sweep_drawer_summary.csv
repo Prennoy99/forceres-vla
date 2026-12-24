@@ -1,0 +1,6 @@
+task,condition,replan,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_force_p95_success_n
+drawer,fix:drawer_friction_n=40,10,10,6,0.6,0.313,0.832,219.3,579.7
+drawer,fix:drawer_friction_n=80,10,10,0,0.0,0.0,0.278,,
+drawer,fix:drawer_damping=4,10,10,10,1.0,0.722,1.0,149.1,693.5
+drawer,fix:drawer_damping=10,10,10,10,1.0,0.722,1.0,164.4,693.5
+drawer,fix:drawer_damping=20,10,10,7,0.7,0.397,0.892,208.9,636.8

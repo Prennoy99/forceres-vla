@@ -29,6 +29,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-019 | Process | Local git first; private GitHub repo until M8; repo names | Accepted |
 | D-020 | Compute | University A6000 server replaces Colab and Kaggle; GPU 1 only | Accepted |
 | D-021 | Architecture | Base checkpoint: `lerobot/smolvla_libero` (completes D-001) | Accepted |
+| D-022 | Data | Generated layouts for train and dev; the 50 official layouts for test only | Accepted |
 
 ---
 
@@ -235,3 +236,13 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:**
   - It expects cameras named `camera1` and `camera2`, so `observation.images.image` and `observation.images.image2` must be renamed to those.
   - Nominal success is near its ceiling, so any headroom for the residual has to come from the perturbations. The M1 headroom gate decides whether they are strong enough.
+
+## D-022 · Generated layouts for train and dev; the 50 official layouts for test only
+2026-12-24 · Data · Accepted
+
+- **Context:** D-007 asks for disjoint train, dev and test seeds, but LIBERO ships only 50 fixed initial states per task. Splitting by seed alone would reuse the same scene layouts everywhere.
+- **Evidence:** Without the fixed states, LIBERO samples a layout from the seed. Object positions cover nearly the same area as the fixed ones, and a seed always gives the same layout. The VLA solved 27/30 nominal episodes on sampled layouts and 30/30 on fixed ones.
+- **Decision:**
+  - **Train and dev:** sampled layouts. Dev seeds are 10000 to 10049; training seeds start at 1000000.
+  - **Test:** the 50 official layouts, each used once per trained policy with its own perturbation draw. This keeps 3 × 50 = 150 episodes (D-006).
+- **Consequences:** "Nominal" in M1 means original physics on sampled layouts. The first 10 official layouts were used once, under nominal physics, to choose the checkpoint (D-021). They are not used again before M6.
