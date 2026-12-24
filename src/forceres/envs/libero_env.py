@@ -59,5 +59,6 @@ class PerturbedLiberoEnv(LiberoEnv):
         force = self.contact.drain()
         info["contact_force_max"] = float(force.max())
         info["contact_force_mean"] = float(force.mean())
+        info["contact_force_last"] = float(force[-1])  # when the F/T sensor is read
         truncated = not terminated and self._t >= self._max_episode_steps
         return obs, reward, terminated, truncated, info

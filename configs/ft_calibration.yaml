@@ -1,0 +1,13 @@
+# Written by forceres-calibrate-ft (D-014). Sensor frame, SI units.
+mass: 0.49136
+com:
+- -0.002136
+- 0.002205
+- 0.15041
+bias:
+- 0.24122
+- 0.68611
+- -0.4416
+- 0.03219
+- -0.01646
+- 0.05276

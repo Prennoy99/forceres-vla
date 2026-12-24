@@ -25,6 +25,9 @@ forceres-smoke = "forceres.scripts.smoke_episode:main"
 forceres-probe-force = "forceres.scripts.probe_force:main"
 forceres-baseline = "forceres.scripts.baseline:main"
 forceres-sensor-demo = "forceres.scripts.sensor_demo:main"
+forceres-record = "forceres.scripts.record:main"
+forceres-calibrate-ft = "forceres.scripts.calibrate_ft:main"
+forceres-score-fusion = "forceres.scripts.score_fusion:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.9"]

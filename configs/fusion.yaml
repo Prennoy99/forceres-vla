@@ -1,0 +1,30 @@
+# Fusion layer. Tuned on dev episodes 10000-10009, scored on 10010-10029 (forceres-score-fusion).
+force_torque:
+  # At 3 Hz: 30 ms lag, 66% of the noise left, no overshoot. A 5 Hz second-order Butterworth has
+  # 36 ms lag, leaves 71% and undershoots by 12% when contact ends.
+  filter: first_order
+  cutoff_hz: 3.0
+  contact_on_n: 3.0
+  contact_off_n: 1.5
+  bias_rate: 0.02          # per step without contact, about 2.5 s
+
+camera_std: [2.0, 2.0, 0.01]   # px, px, m: the k = 1 sensor model
+
+# Object tracker, one entry per task (D-004, D-028). Base frame, SI units.
+# Initial positions come from the centre of each object's placement region in the scene file.
+# contact_update "velocity": while the hand touches something within max_distance of the estimate,
+# the object is taken to move with the hand. `window` is the number of steps the speed is measured over.
+tasks:
+  drawer:
+    initial_position: [0.693, -0.138, 0.103]
+    initial_position_std: [0.01, 0.01, 0.005]
+    initial_velocity_std: [0.01, 0.01, 0.01]
+    accel_std: [0.02, 0.1, 0.02]        # it slides along y
+    contact_update: {kind: velocity, std: [0.04, 0.04, 0.04], window: 2, max_distance: 0.05}
+  plate:
+    initial_position: [0.71, -0.02, -0.0025]
+    initial_position_std: [0.015, 0.015, 0.005]
+    initial_velocity_std: [0.01, 0.01, 0.01]
+    accel_std: [0.05, 0.05, 0.03]
+    accel_std_contact: [0.2, 0.2, 0.1]
+    contact_update: {kind: velocity, std: [0.06, 0.06, 0.06], window: 2, max_distance: 0.09}
