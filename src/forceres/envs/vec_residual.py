@@ -150,11 +150,16 @@ class VecResidualVLA(VecEnv):
         for i, slot in enumerate(self.slots):
             if slot is None:
                 continue
-            slot.packet = slot.worker.recv()
+            before, slot.packet = slot.packet.progress, slot.worker.recv()
             slot.t += 1
             p, correction = slot.packet, self.corrections[i]
             rewards[i] = step_reward(
-                p.success, correction, p.contact_force, self.reward_cfg, self.task
+                p.success,
+                p.progress - before,
+                correction,
+                p.contact_force,
+                self.reward_cfg,
+                self.task,
             )
             slot.rewards += float(rewards[i])
             slot.forces.append(p.contact_force)

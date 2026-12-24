@@ -26,6 +26,7 @@ SAC = {
     "initial_std": 0.2,
     "policy_starts": 0,
     "policy_learning_rate": 3e-4,
+    "ent_learning_rate": 3e-4,
     "anchor": 0.0,
     "learning_rate": 3e-4,
     "buffer_size": 1000,

@@ -10,6 +10,7 @@ CFG = {
     "wrapper": {"n_replan": 10, "max_steps": 40, "residual_scale": [0.3] * 3 + [0.15] * 3},
     "reward": {
         "success": 1.0,
+        "progress": 0.5,
         "residual_penalty": 0.01,
         "force_penalty": 0.1,
         "force_threshold_n": {"drawer": 100.0},
@@ -41,6 +42,7 @@ class ToyEpisode:
             vla_input=({"seed": self.seed, "t": self.t}, "do it") if render else None,
             success=over and self.length < 40,
             truncated=over and self.length == 40,
+            progress=0.1 * min(self.t, 4),
             contact_force=150.0 if self.t == 2 else 0.0,
             summary={"tracking_rmse_mm": 1.0} if over else {},
         )
@@ -143,8 +145,10 @@ def test_reward_parts():
     history = run(env, 20, action=0.5)
     rewards = [r[0] for _, _, r, _, _ in history]
     small = -0.01 * 0.25
-    np.testing.assert_allclose(rewards[0], small, atol=1e-6)
-    np.testing.assert_allclose(rewards[1], small - 0.1 * 0.5, atol=1e-6)  # 150 N against 100 N
+    moved = 0.5 * 0.1  # progress in each of the first four steps
+    np.testing.assert_allclose(rewards[0], small + moved, atol=1e-6)
+    np.testing.assert_allclose(rewards[1], small + moved - 0.1 * 0.5, atol=1e-6)  # 150 of 100 N
+    np.testing.assert_allclose(rewards[5], small, atol=1e-6)
     np.testing.assert_allclose(rewards[12], 1.0 + small, atol=1e-6)
     assert rewards[13:] == [0.0] * 7  # idle
 
@@ -157,3 +161,12 @@ def test_episode_limit_and_resume_point():
     env, _, _ = make()
     env.episodes_prepared = 50
     assert list(env.reset()[:, 0]) == [50, 51, 52]
+
+
+def test_drawer_progress():
+    from forceres.train.reward import task_progress
+
+    start = np.array([0.69, -0.13, 0.10])
+    for moved, share in ((0.0, 0.0), (-0.01, 0.0), (0.07, 0.5), (0.2, 1.0)):
+        done = task_progress("drawer", start, start + [0.0, moved, 0.0])
+        np.testing.assert_allclose(done, share, atol=1e-9)

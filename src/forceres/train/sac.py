@@ -98,10 +98,11 @@ class ResidualSAC(SAC):
         warmup_correlation: float = 0.9,
         policy_starts: int = 0,
         policy_learning_rate: float = 3e-4,
+        ent_learning_rate: float = 3e-4,
         anchor: float = 0.0,
         **kwargs,
     ) -> None:
-        self.anchor = anchor
+        self.anchor, self.ent_learning_rate = anchor, ent_learning_rate
         self.policy_starts, self.policy_learning_rate = policy_starts, policy_learning_rate
         self.initial_std, self.warmup_noise = initial_std, warmup_noise
         self.warmup_correlation, self.warmup_state = warmup_correlation, None
@@ -114,9 +115,8 @@ class ResidualSAC(SAC):
             self.actor.mu.bias.zero_()
             self.actor.log_std.weight.zero_()
             self.actor.log_std.bias.fill_(float(np.log(self.initial_std)))
-        for optimizer in (self.actor.optimizer, self.ent_coef_optimizer):
-            for group in optimizer.param_groups:
-                group["lr"] = self.policy_learning_rate
+        self.actor.optimizer.param_groups[0]["lr"] = self.policy_learning_rate
+        self.ent_coef_optimizer.param_groups[0]["lr"] = self.ent_learning_rate
 
     def train(self, gradient_steps: int, batch_size: int = 64) -> None:
         """As in Stable-Baselines3, except for the critic's target and the frozen first phase."""
@@ -198,6 +198,7 @@ def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -
         warmup_correlation=cfg["warmup_correlation"],
         policy_starts=cfg["policy_starts"],
         policy_learning_rate=cfg["policy_learning_rate"],
+        ent_learning_rate=cfg["ent_learning_rate"],
         anchor=cfg["anchor"],
         seed=seed,
         device=device,

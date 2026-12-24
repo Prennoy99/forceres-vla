@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from forceres.train.reward import task_progress
+
 
 @dataclass
 class Packet:
@@ -18,6 +20,7 @@ class Packet:
     vla_input: tuple[dict, str] | None  # images, robot state and instruction, if rendered
     success: bool = False
     truncated: bool = False
+    progress: float = 0.0  # share of the task done, for the reward only
     contact_force: float = 0.0  # true, averaged over the step: for the reward and statistics
     summary: dict = field(default_factory=dict)  # only at the end of an episode
 
@@ -66,7 +69,7 @@ class SimulatedEpisode:
             use_force=spec.condition != "fused_no_force",
         )
         self.builder = SensedObservation(spec.condition, self.calibration)
-        self.squared_error, self.steps = 0.0, 0
+        self.squared_error, self.steps, self.start = 0.0, 0, clean.target
         return Packet(
             self._sense(self.sensors.reset(seed, clean), clean, 0.0),
             (obs, self.env.task_description),
@@ -82,11 +85,15 @@ class SimulatedEpisode:
             (obs, self.env.task_description) if render else None,
             success=bool(info["is_success"]),
             truncated=bool(truncated),
+            progress=task_progress(self.spec.task, self.start, clean.target),
             contact_force=info["contact_force_mean"],
         )
         if terminated or truncated:
             rmse = float(np.sqrt(self.squared_error / (self.steps)))
-            packet.summary = self.physics.as_dict() | {"tracking_rmse_mm": round(1e3 * rmse, 2)}
+            packet.summary = self.physics.as_dict() | {
+                "progress": round(packet.progress, 3),
+                "tracking_rmse_mm": round(1e3 * rmse, 2),
+            }
         return packet
 
     def _sense(self, frame, clean, contact_force: float) -> np.ndarray:
