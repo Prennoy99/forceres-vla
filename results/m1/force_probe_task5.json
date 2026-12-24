@@ -1,0 +1,22 @@
+{
+  "code_version": "8b19c2eb7216",
+  "sensors": {
+    "force_ee": "gripper0_force_ee",
+    "torque_ee": "gripper0_torque_ee"
+  },
+  "ft_dims": [
+    3,
+    3
+  ],
+  "substeps_per_step": [
+    25
+  ],
+  "gripper_geoms": 8,
+  "contact_steps": 46,
+  "sensor_force_N_no_contact_mean": 5.15,
+  "sensor_force_N_contact_mean": 146.92,
+  "true_force_N_no_contact_max": 0.0,
+  "true_force_N_peak_substep": 371.45,
+  "true_force_N_peak_last_substep_only": 251.56,
+  "largest_peak_missed_in_one_step_N": 139.69
+}

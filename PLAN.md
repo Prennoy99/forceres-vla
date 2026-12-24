@@ -94,6 +94,7 @@ Use **dev seeds** for all of it (D-007).
 - README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
 
 ## Open items
+- **M1:** LIBERO ships only 50 fixed initial states per task, so the disjoint dev and test seeds of D-007 (50 + 3 × 50) would share scene layouts and differ only in perturbations and noise. Decide how to split them before the baseline runs.
 - **M0:** create the GitHub remote when ready, then confirm CI is green (D-019).
 
 ## Change log
