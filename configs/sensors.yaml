@@ -1,0 +1,20 @@
+# Sensor models at k = 1 (brief, D-002). One control step is 50 ms.
+# k multiplies noise, bias, drift and dropout. Rates and delays stay fixed (D-026).
+force_torque:
+  noise_std: [0.5, 0.5, 0.5, 0.02, 0.02, 0.02]            # N, Nm
+  bias_init_std: [0.5, 0.5, 0.5, 0.02, 0.02, 0.02]        # offset drawn once per episode
+  bias_walk_std: [0.03, 0.03, 0.03, 0.0012, 0.0012, 0.0012]  # per control step: ~0.5 N after 300
+  delay_steps: 1
+  dropout: 0.01
+encoders:
+  joint_noise_std: 0.001     # rad
+  gripper_noise_std: 0.0002  # m, per finger
+camera:
+  pixel_noise_std: 2.0       # px, at 256 x 256
+  depth_noise_std: 0.01      # m
+  period_steps: 2            # 10 Hz
+  delay_steps: 2             # 100 ms
+  dropout: 0.10
+  dropout_occluded: 0.50
+  occlusion_distance: 0.05   # m, gripper to tracked point
+max_dropout: 0.95            # cap after scaling with k

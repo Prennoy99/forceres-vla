@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M1, finished and waiting for confirmation of D-024 and D-025. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
+**Current milestone:** M2, finished and waiting for confirmation of D-026. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -18,8 +18,8 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | ID | Milestone | Status | Runs on |
 | --- | --- | --- | --- |
 | M0 | Scaffold and environment | In progress | Laptop, server |
-| M1 | Baseline and feasibility (gate) | Awaiting confirmation | Server |
-| M2 | Sensor models | Not started | Laptop |
+| M1 | Baseline and feasibility (gate) | Done | Server |
+| M2 | Sensor models | Awaiting confirmation | Laptop |
 | M3 | Fusion layer | Not started | Laptop |
 | M4 | Residual RL infrastructure | Not started | Server |
 | M5a | Training: drawer | Not started | Server |
@@ -75,6 +75,14 @@ Use **dev seeds** for all of it (D-007).
 - Noise, bias drift, delay, dropout and occlusion at 20 Hz (D-002), all scaled by the global multiplier k.
 - **Accept:** statistical unit tests for each effect; plots of clean vs modelled signals for one episode.
 
+| Check | Result |
+| --- | --- |
+| Noise, bias, drift, delay, dropout, occlusion, scaling with k | **Pass.** Statistical tests, each standard deviation within 10% |
+| Arm kinematics and camera model against MuJoCo | **Pass.** Hand pose within 1e-6; projected point falls on the object in rendered images |
+| Clean vs modelled plots | Done: `results/figures/sensors_drawer_10000.png`, `sensors_plate_10001.png` |
+| Raw camera error (k = 1) | 12.9 mm RMSE drawer, 11.9 mm plate |
+
+
 ### M3 · Fusion layer
 - F/T pipeline with offline gravity calibration (D-014), and contact detection.
 - EKF with per-task models (D-004), initialisation and lockout reset (D-012), and delay handling from timestamps.
@@ -114,3 +122,4 @@ Use **dev seeds** for all of it (D-007).
 - 2026-12-24: GPU work moved from Colab/Kaggle to the university A6000 server (D-020). Server smoke test passes.
 - 2026-12-24: M1 started. Base checkpoint chosen (D-021); force sensor and substep contact force confirmed.
 - 2026-12-24: M1 measurements finished. N = 10 frozen (D-023). Perturbation ranges, knob on hold (D-024) and the force measure (D-025) are proposed.
+- 2026-12-24: D-024 and D-025 accepted, M1 done. M2 sensor models finished; details proposed in D-026.

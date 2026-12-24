@@ -31,8 +31,9 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-021 | Architecture | Base checkpoint: `lerobot/smolvla_libero` (completes D-001) | Accepted |
 | D-022 | Data | Generated layouts for train and dev; the 50 official layouts for test only | Accepted |
 | D-023 | Architecture | Replanning interval N = 10 (completes D-003) | Accepted |
-| D-024 | Scope | Perturbation definitions and ranges after the headroom gate; knob task put on hold | Proposed |
-| D-025 | Data | Contact force averaged over one control step for H4 and the force penalty | Proposed |
+| D-024 | Scope | Perturbation definitions and ranges after the headroom gate; knob task put on hold | Accepted |
+| D-025 | Data | Contact force averaged over one control step for H4 and the force penalty | Accepted |
+| D-026 | Data | Sensor model details the brief leaves open; k scales noise, not timing | Proposed |
 
 ---
 
@@ -258,7 +259,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Decision:** N = 10, fixed for all experiments.
 
 ## D-024 · Perturbation definitions and ranges after the headroom gate; knob task put on hold
-2026-12-24 · Scope · Proposed
+2026-12-24 · Scope · Accepted
 
 - **Context:** Three of the brief's perturbations do little or nothing in LIBERO as written:
   - The drawer's dry friction is 0, so a multiplier has no effect.
@@ -266,7 +267,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - The plate weighs 11.5 g, so x3 is still negligible.
 
   A 2 cm knob offset can also place the knob inside the burner, which made the simulation unstable.
-- **Decision (proposed):**
+- **Decision:**
 
   | Task | Evaluation range | VLA alone, nominal | VLA alone, perturbed |
   | --- | --- | --- | --- |
@@ -280,8 +281,22 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** M5 has 24 runs instead of 36. The plate failures come from dragging the plate by friction from above, which stops working at about x1.2. Whether a small residual can fix that is open, and the E2 gate (D-016) will show it.
 
 ## D-025 · Contact force averaged over one control step for H4 and the force penalty
-2026-12-24 · Data · Proposed
+2026-12-24 · Data · Accepted
 
 - **Context:** D-002 and D-013 use the highest force of any single 2 ms substep. In successful nominal episodes the 95th percentile of that is 725 N (drawer) and 513 N (plate). These are very short impacts between stiff simulated contacts, well above what the arm sustains.
-- **Decision (proposed):** Average the ground-truth contact force over each control step (25 substeps, 50 ms) and use the highest such value per episode. The thresholds from D-013 become **160 N** (drawer) and **122 N** (plate). The single-substep peak is still logged.
+- **Decision:** Average the ground-truth contact force over each control step (25 substeps, 50 ms) and use the highest such value per episode. The thresholds from D-013 become **160 N** (drawer) and **122 N** (plate). The single-substep peak is still logged.
 - **Consequences:** The force penalty and H4 react to sustained pushing, which the residual can control, and not to solver spikes.
+
+## D-026 · Sensor model details the brief leaves open; k scales noise, not timing
+2026-12-24 · Data · Proposed
+
+- **Context:** The brief gives the main sensor values and says that all parameters scale with k. Some values were missing, and scaling delays would give half steps at k = 0.5 and change what "delay" means between conditions.
+- **Decision (proposed)**, in `configs/sensors.yaml`:
+  - k scales noise, bias, drift and dropout. Rates and delays stay fixed. Dropout is capped at 95% (occlusion at k = 4 would be 200%).
+  - Force/torque bias: a random offset per episode (0.5 N, 0.02 Nm) plus a random walk of 0.03 N and 0.0012 Nm per step, about 0.5 N after a full episode.
+  - A lost force sample repeats the last received value and is flagged. A lost image simply never arrives.
+  - Gripper finger encoders: 0.2 mm noise.
+  - Joint velocities are finite differences of the noisy positions, and the hand pose comes from forward kinematics of the noisy joints.
+  - Tracked points: centre of the drawer's handle bar, plate centre, centre of the knob's grip. The camera is `agentview`.
+  - Every sensor has its own random stream, so the same seed gives the same draws for every k and every condition.
+- **Consequences:** At k = 1 a camera measurement is off by about 12 mm in 3-D. That is the raw vision error the EKF has to beat in M3.

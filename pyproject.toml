@@ -24,6 +24,7 @@ cu126 = ["torch==2.11.0", "torchvision==0.26.0"]
 forceres-smoke = "forceres.scripts.smoke_episode:main"
 forceres-probe-force = "forceres.scripts.probe_force:main"
 forceres-baseline = "forceres.scripts.baseline:main"
+forceres-sensor-demo = "forceres.scripts.sensor_demo:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.9"]
