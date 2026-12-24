@@ -115,6 +115,7 @@ def main() -> None:
     p.add_argument("--steps", type=int, help="overrides total_steps in the config")
     p.add_argument("--name", help="default: <task>_<condition>_s<seed>")
     p.add_argument("--config", type=Path, default=REPO_ROOT / "configs/residual.yaml")
+    p.add_argument("--set", nargs="*", default=[], help="config changes, e.g. sac.anchor=0.1")
     p.add_argument("--envs", type=int, default=16)
     p.add_argument("--spares", type=int, default=4, help="workers that prepare next episodes")
     p.add_argument("--policy-every", type=int, default=25_000)
@@ -128,6 +129,12 @@ def main() -> None:
 
     torch.set_num_threads(4)
     cfg = yaml.safe_load(args.config.read_text())
+    for change in args.set:
+        key, value = change.split("=")
+        section, name = key.split(".")
+        if name not in cfg[section]:
+            raise SystemExit(f"no setting {section}.{name} in the config")
+        cfg[section][name] = yaml.safe_load(value)
     total = args.steps or cfg["sac"]["total_steps"]
     out = args.out / (args.name or f"{args.task}_{args.condition}_s{args.seed}")
     out.mkdir(parents=True, exist_ok=True)

@@ -26,6 +26,7 @@ SAC = {
     "initial_std": 0.2,
     "policy_starts": 0,
     "policy_learning_rate": 3e-4,
+    "anchor": 0.0,
     "learning_rate": 3e-4,
     "buffer_size": 1000,
     "batch_size": 32,
@@ -144,6 +145,12 @@ def test_policy_is_frozen_until_the_critic_has_learned():
     assert model.actor.mu.weight.abs().max() > 0
 
 
+def test_critic_starts_at_zero():
+    model = model_for_tests()
+    obs, actions = torch.randn(20, SENSED + 9), torch.rand(20, 6)
+    assert all((q == 0).all() for q in model.critic(obs, actions))
+
+
 def test_critic_layer_norms_are_trained_and_copied_to_the_target():
     model = model_for_tests()
     names = [n for n, m in model.critic.named_modules() if isinstance(m, torch.nn.LayerNorm)]
@@ -152,3 +159,30 @@ def test_critic_layer_norms_are_trained_and_copied_to_the_target():
     assert trained == {id(p) for p in model.critic.parameters()}
     for a, b in zip(model.critic.parameters(), model.critic_target.parameters(), strict=True):
         assert torch.equal(a, b)
+
+
+def test_critic_target_leaves_out_the_entropy_bonus():
+    """With constant reward 0 and no success the value stays 0, however narrow the policy is."""
+    model = model_for_tests(warmup_steps=150, ent_coef="auto_1.0", learning_rate=3e-3)
+    model.learn(150)
+    model.replay_buffer.rewards[:] = 0.0
+    model.train(400, 64)
+    obs = torch.as_tensor(model.replay_buffer.observations[:100, 0])
+    with torch.no_grad():
+        q = model.critic(obs, torch.zeros(100, 6))[0]
+    assert model.log_ent_coef.exp() > 0.5 and q.abs().max() < 0.05
+
+
+def test_policy_learns_which_way_to_push():
+    """Reward for a positive first action: the policy has to move there, and only there."""
+    changes = {"warmup_steps": 600, "warmup_correlation": 0.0, "policy_learning_rate": 3e-3}
+    model = model_for_tests(**changes, anchor=0.5)
+    model.learn(600)
+    buffer = model.replay_buffer
+    n = buffer.pos
+    buffer.rewards[:n, 0], buffer.dones[:n] = buffer.actions[:n, 0, 0], 1.0
+    buffer.timeouts[:n] = 0.0
+    model.train(400, 128)
+    obs = model.get_vec_normalize_env().normalize_obs(buffer.observations[:50, 0])
+    action = model.predict(obs, deterministic=True)[0].mean(axis=0)
+    assert action[0] > 0.3 and action[0] > 2 * np.abs(action[1:]).max()

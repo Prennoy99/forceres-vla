@@ -4,7 +4,12 @@ Changes for learning a correction to a policy that already works:
 - The policy starts as "no correction", and the warm-up explores closely around that.
 - The policy stays frozen until the critic has learned something. Otherwise it follows random
   value estimates and gives up the good starting point within a few hundred updates.
-- The critic uses layer normalisation, which limits overestimation for unseen actions.
+- The entropy bonus is left out of the critic's targets. The policy is narrow, so its entropy is
+  negative, and over 200 steps the bonus would add up to several times the +1 for success.
+- An anchor pulls the policy towards zero correction. Without it, noise in the critic moves the
+  policy in directions that make no difference to the reward.
+- The critic starts at exactly zero, because an initial offset fades slowly at gamma = 0.995. It
+  uses layer normalisation, which limits overestimation for unseen actions.
 - Waiting robots are left out of the replay buffer and of the input statistics.
 """
 
@@ -20,9 +25,11 @@ import numpy as np
 import torch
 from stable_baselines3 import SAC
 from stable_baselines3.common.buffers import ReplayBuffer
+from stable_baselines3.common.utils import polyak_update
 from stable_baselines3.common.vec_env import VecNormalize
 from stable_baselines3.sac.policies import SACPolicy
 from torch import nn
+from torch.nn import functional
 
 
 class LiveReplayBuffer(ReplayBuffer):
@@ -75,6 +82,8 @@ class LayerNormCriticPolicy(SACPolicy):
                 layers.append(layer)
                 if isinstance(layer, nn.Linear) and layer.out_features > 1:
                     layers.append(nn.LayerNorm(layer.out_features))
+            nn.init.zeros_(layers[-1].weight)
+            nn.init.zeros_(layers[-1].bias)
             critic.q_networks[i] = nn.Sequential(*layers)
             setattr(critic, f"qf{i}", critic.q_networks[i])
         return critic.to(self.device)
@@ -89,8 +98,10 @@ class ResidualSAC(SAC):
         warmup_correlation: float = 0.9,
         policy_starts: int = 0,
         policy_learning_rate: float = 3e-4,
+        anchor: float = 0.0,
         **kwargs,
     ) -> None:
+        self.anchor = anchor
         self.policy_starts, self.policy_learning_rate = policy_starts, policy_learning_rate
         self.initial_std, self.warmup_noise = initial_std, warmup_noise
         self.warmup_correlation, self.warmup_state = warmup_correlation, None
@@ -103,14 +114,54 @@ class ResidualSAC(SAC):
             self.actor.mu.bias.zero_()
             self.actor.log_std.weight.zero_()
             self.actor.log_std.bias.fill_(float(np.log(self.initial_std)))
+        for optimizer in (self.actor.optimizer, self.ent_coef_optimizer):
+            for group in optimizer.param_groups:
+                group["lr"] = self.policy_learning_rate
 
-    def _update_learning_rate(self, optimizers) -> None:
-        super()._update_learning_rate(optimizers)
+    def train(self, gradient_steps: int, batch_size: int = 64) -> None:
+        """As in Stable-Baselines3, except for the critic's target and the frozen first phase."""
+        self.policy.set_training_mode(True)
         frozen = self.num_timesteps < self.policy_starts
-        for optimizer in optimizers:
-            if optimizer is not self.critic.optimizer:  # the policy and the entropy weight
-                for group in optimizer.param_groups:
-                    group["lr"] = 0.0 if frozen else self.policy_learning_rate
+        log = {"critic_loss": [], "actor_loss": [], "ent_coef": [], "q": [], "log_prob": []}
+        for _ in range(gradient_steps):
+            data = self.replay_buffer.sample(batch_size, env=self._vec_normalize_env)
+            with torch.no_grad():
+                next_actions, _ = self.actor.action_log_prob(data.next_observations)
+                next_q = torch.cat(self.critic_target(data.next_observations, next_actions), dim=1)
+                next_q = next_q.min(dim=1, keepdim=True).values
+                target = data.rewards + (1 - data.dones) * self.gamma * next_q
+            values = self.critic(data.observations, data.actions)
+            critic_loss = 0.5 * sum(functional.mse_loss(q, target) for q in values)
+            self.critic.optimizer.zero_grad()
+            critic_loss.backward()
+            self.critic.optimizer.step()
+            log["critic_loss"].append(critic_loss.item())
+            log["q"].append(target.mean().item())
+
+            if not frozen:
+                actions, log_prob = self.actor.action_log_prob(data.observations)
+                log_prob = log_prob.reshape(-1, 1)
+                ent_coef = self.log_ent_coef.detach().exp()
+                ent_loss = -(self.log_ent_coef * (log_prob + self.target_entropy).detach()).mean()
+                self.ent_coef_optimizer.zero_grad()
+                ent_loss.backward()
+                self.ent_coef_optimizer.step()
+
+                q = torch.cat(self.critic(data.observations, actions), dim=1)
+                actor_loss = (ent_coef * log_prob - q.min(dim=1, keepdim=True).values).mean()
+                actor_loss = actor_loss + self.anchor * actions.square().mean()
+                self.actor.optimizer.zero_grad()
+                actor_loss.backward()
+                self.actor.optimizer.step()
+                log["actor_loss"].append(actor_loss.item())
+                log["ent_coef"].append(ent_coef.item())
+                log["log_prob"].append(log_prob.mean().item())
+
+            polyak_update(self.critic.parameters(), self.critic_target.parameters(), self.tau)
+        self._n_updates += gradient_steps
+        for name, values in log.items():
+            if values:
+                self.logger.record(f"train/{name}", float(np.mean(values)))
 
     def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
         if self.num_timesteps >= learning_starts:
@@ -147,6 +198,7 @@ def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -
         warmup_correlation=cfg["warmup_correlation"],
         policy_starts=cfg["policy_starts"],
         policy_learning_rate=cfg["policy_learning_rate"],
+        anchor=cfg["anchor"],
         seed=seed,
         device=device,
     )
