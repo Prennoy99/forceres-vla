@@ -67,6 +67,7 @@ def main() -> None:
     p.add_argument("--nominal", action="store_true", help="original physics")
     p.add_argument("--noise", type=float, default=1.0, help="sensor noise multiplier k")
     p.add_argument("--episodes", type=int, default=50)
+    p.add_argument("--first-seed", type=int, default=DEV_SEED_START, help="20000: check seeds")
     p.add_argument("--envs", type=int, default=16)
     p.add_argument("--spares", type=int, default=2)
     p.add_argument("--out", type=Path, default=REPO_ROOT / "results/m4")
@@ -112,7 +113,7 @@ def main() -> None:
                 sensed_size(condition),
                 wrapper,
                 task,
-                DEV_SEED_START,
+                args.first_seed,
                 max_episodes=args.episodes,
             )
             rows = run_episodes(env, policy)

@@ -117,3 +117,19 @@ def test_shifted_knob_ignores_the_stove_but_not_other_things():
     assert frozenset({"knob", "flat_stove_1_burner"}) not in touching
     assert frozenset({"knob", "plate_1_main"}) in touching
     assert frozenset({"flat_stove_1_burner", "plate_1_main"}) in touching
+
+
+def test_nominal_share_of_training_episodes():
+    from forceres.envs.episode import EpisodeSpec, episode_physics
+
+    ranges = {"drawer_damping": [0.5, 4.0], "drawer_friction_n": [20.0, 60.0]}
+    mixed = EpisodeSpec("drawer", "fused", ranges, nominal_share=0.2)
+    drawn = [episode_physics(mixed, seed) for seed in range(2000)]
+    nominal = [p == Perturbation() for p in drawn]
+    assert 0.17 < np.mean(nominal) < 0.23
+    assert drawn[:50] == [episode_physics(mixed, seed) for seed in range(50)]
+    # Switching the share on or off leaves the other episodes as they were.
+    plain = [episode_physics(EpisodeSpec("drawer", "fused", ranges), s) for s in range(2000)]
+    assert not any(p == Perturbation() for p in plain)
+    assert all(a == b for a, b, n in zip(drawn, plain, nominal, strict=True) if not n)
+    assert episode_physics(EpisodeSpec("drawer", "fused", None), 3) == Perturbation()

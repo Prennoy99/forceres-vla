@@ -4,6 +4,7 @@ wrapper:
   max_steps: 300               # LIBERO-Goal's own limit
   # Largest correction per action dimension (the action range is -1 to 1). The gripper has none.
   residual_scale: [0.3, 0.3, 0.3, 0.15, 0.15, 0.15]
+  nominal_share: 0.2           # training episodes with the original physics, so it learns both
 
 reward:                        # training only, so it may use simulator truth
   success: 1.0

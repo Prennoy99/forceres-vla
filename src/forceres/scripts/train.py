@@ -158,7 +158,8 @@ def main() -> None:
         meta = settings | {"code_version": code_version()}
         config_file.write_text(json.dumps(meta, indent=2) + "\n")
 
-    spec = EpisodeSpec(args.task, args.condition, widen(ranges))
+    share = cfg["wrapper"]["nominal_share"]
+    spec = EpisodeSpec(args.task, args.condition, widen(ranges), nominal_share=share)
     workers = [ProcessWorker(spec) for _ in range(args.envs + args.spares)]
     venv = VecResidualVLA(
         workers,

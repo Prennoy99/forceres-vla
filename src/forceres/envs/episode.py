@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from forceres.envs.perturbations import Perturbation, sample
 from forceres.train.reward import task_progress
 
 
@@ -30,8 +31,15 @@ class EpisodeSpec:
     task: str
     condition: str  # see policies.observation.CONDITIONS
     ranges: dict | None  # perturbation ranges, None for the original physics
+    nominal_share: float = 0.0  # share of episodes with the original physics, for training
     noise_scale: float = 1.0  # k in the sensor models
     official_layouts: bool = False  # the 50 test layouts, M6 only (D-022)
+
+
+def episode_physics(spec: EpisodeSpec, seed: int) -> Perturbation:
+    """Depends only on the spec and the seed."""
+    nominal = np.random.default_rng([seed, 0xA0]).random() < spec.nominal_share
+    return Perturbation() if nominal or not spec.ranges else sample(spec.task, spec.ranges, seed)
 
 
 class SimulatedEpisode:
@@ -48,14 +56,13 @@ class SimulatedEpisode:
         self.fusion_cfg, self.calibration = load_config(), load_calibration()
 
     def reset(self, seed: int) -> Packet:
-        from forceres.envs.perturbations import Perturbation, sample
         from forceres.envs.signals import CleanSignalReader
         from forceres.fusion.layer import FusionLayer
         from forceres.policies.observation import SensedObservation
         from forceres.sensors.models import SensorSuite
 
         spec = self.spec
-        self.physics = sample(spec.task, spec.ranges, seed) if spec.ranges else Perturbation()
+        self.physics = episode_physics(spec, seed)
         self.env.render = True
         obs, _ = self.env.reset(seed=seed, perturbation=self.physics)
         self.reader = CleanSignalReader(self.env)
