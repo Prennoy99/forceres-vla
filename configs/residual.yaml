@@ -1,0 +1,28 @@
+# The residual policy: action limits, reward and SAC settings (D-030).
+wrapper:
+  n_replan: 10                 # D-023, frozen
+  max_steps: 300               # LIBERO-Goal's own limit
+  # Largest correction per action dimension (the action range is -1 to 1). The gripper has none.
+  residual_scale: [0.3, 0.3, 0.3, 0.15, 0.15, 0.15]
+
+reward:                        # training only, so it may use simulator truth
+  success: 1.0
+  residual_penalty: 0.0005     # per step, times the mean squared correction (before clipping)
+  force_penalty: 0.005         # per step, times the relative excess over the threshold, at most 2
+  force_threshold_n: {drawer: 160.0, plate: 122.0}   # 50 ms average (D-025)
+
+sac:
+  total_steps: 300000
+  warmup_steps: 10000          # zero correction plus slowly varying noise
+  warmup_noise: 0.3
+  warmup_correlation: 0.9      # step to step, so that a push lasts long enough to matter
+  initial_std: 0.2
+  learning_rate: 0.0003
+  buffer_size: 300000
+  batch_size: 256
+  gamma: 0.995                 # episodes last up to 300 steps
+  tau: 0.005
+  updates_per_step: 1.0        # gradient steps per environment step
+  net_arch: [256, 256]
+  ent_coef: auto_0.01          # small, because the reward is mostly the final +1
+  target_entropy: -6.0

@@ -16,6 +16,8 @@ sim = [
     "lerobot[libero,smolvla]==0.6.1",
     "imageio[ffmpeg]>=2.34",
 ]
+# Residual policy training and evaluation.
+rl = ["stable-baselines3==2.9.2"]
 # Exactly one torch flavour: `cpu` on the laptop and CI, `cu126` on Colab/Kaggle (T4, sm_75).
 cpu = ["torch==2.11.0", "torchvision==0.26.0"]
 cu126 = ["torch==2.11.0", "torchvision==0.26.0"]
@@ -27,6 +29,8 @@ forceres-baseline = "forceres.scripts.baseline:main"
 forceres-sensor-demo = "forceres.scripts.sensor_demo:main"
 forceres-record = "forceres.scripts.record:main"
 forceres-calibrate-ft = "forceres.scripts.calibrate_ft:main"
+forceres-train = "forceres.scripts.train:main"
+forceres-evaluate = "forceres.scripts.evaluate:main"
 forceres-score-fusion = "forceres.scripts.score_fusion:main"
 
 [dependency-groups]

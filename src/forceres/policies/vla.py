@@ -52,16 +52,30 @@ class BaseVLA:
         self.device = device
         self.last_plan_s = 0.0
 
-    def plan(self, observations: list[dict], instructions: list[str], n_replan: int) -> np.ndarray:
-        """Shape (batch, n_replan, 7)."""
+    def noise_stream(self, seed: int):
+        """One episode's own noise, so its actions do not depend on what else is in the batch."""
+        import torch
+
+        return torch.Generator(self.device).manual_seed(seed)
+
+    def plan(
+        self, observations: list[dict], instructions: list[str], n_replan: int, streams=None
+    ) -> np.ndarray:
+        """Shape (batch, n_replan, 7). `streams` has one `noise_stream` per observation."""
         import torch
         from lerobot.envs.utils import preprocess_observation
 
         start = time.perf_counter()
         obs = preprocess_observation(stack_observations(observations))
         obs["task"] = list(instructions)
+        noise = None
+        if streams is not None:
+            shape = (1, self.policy.config.chunk_size, self.policy.config.max_action_dim)
+            noise = torch.cat(
+                [torch.randn(shape, generator=g, device=self.device) for g in streams]
+            )
         with torch.inference_mode():
-            chunk = self.policy.predict_action_chunk(self.pre(self.env_pre(obs)))
+            chunk = self.policy.predict_action_chunk(self.pre(self.env_pre(obs)), noise=noise)
             steps = [self.post(chunk[:, i]).to("cpu").numpy() for i in range(n_replan)]
         self.last_plan_s = time.perf_counter() - start  # includes the copy back, so GPU is done
         return np.stack(steps, axis=1)

@@ -13,8 +13,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      # Core deps + dev tools only: the maths tests are CPU-only and need no simulator.
-      - run: uv sync --frozen --group dev
-      - run: uv run --frozen ruff check .
-      - run: uv run --frozen ruff format --check .
-      - run: uv run --frozen pytest -m "not sim"
+      # No simulator: the maths and training tests are CPU-only.
+      - run: uv sync --frozen --group dev --extra cpu --extra rl
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync pytest -m "not sim"

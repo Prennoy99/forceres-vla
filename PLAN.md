@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M3 finished, D-028 to be confirmed. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
+**Current milestone:** M4, in progress. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -20,7 +20,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M0 | Scaffold and environment | In progress | Laptop, server |
 | M1 | Baseline and feasibility (gate) | Done | Server |
 | M2 | Sensor models | Done | Laptop |
-| M3 | Fusion layer | Finished, to be confirmed | Laptop |
+| M3 | Fusion layer | Done | Laptop |
 | M4 | Residual RL infrastructure | Not started | Server |
 | M5a | Training: drawer | Not started | Server |
 | M6a | Evaluation: drawer | Not started | Server |
@@ -110,7 +110,7 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 ### M4 · Residual RL infrastructure
 - `VecResidualVLA` with batched VLA calls and the chunk-phase input (D-003). Clip after the sum (D-013).
 - E2, E3 (D-005) and E4 observation builders, plus the ground-truth leakage test.
-- Truncation unit test (D-013); checkpoint and resume via the private Hub repo (D-008).
+- Truncation unit test (D-013); checkpoint and resume on the server's disk (D-029).
 - **Accept:** with the residual forced to zero, success matches E1 within its CI; a killed run resumes correctly; a short E2 run on the drawer shows learning progress.
 
 ### M5 · Training (task by task, D-016)
@@ -143,3 +143,4 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - 2026-12-24: D-024 and D-025 accepted, M1 done. M2 sensor models finished; details proposed in D-026.
 - 2026-12-24: D-026 and D-027 accepted, M2 done. M3 started.
 - 2026-12-24: M3 fusion layer finished. The contact update is changed from the plan (D-028, proposed).
+- 2026-12-24: D-028 and D-029 accepted, M3 done. M4 started.

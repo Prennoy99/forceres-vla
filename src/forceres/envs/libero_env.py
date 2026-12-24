@@ -31,6 +31,7 @@ class PerturbedLiberoEnv(LiberoEnv):
         )
         self.task_key = task
         self.contact: ContactForceRecorder | None = None
+        self.render = True  # set to False before a step to skip its camera images
         self._t = 0
 
     def reset(self, seed=None, perturbation: Perturbation | None = None, layout: int | None = None):
@@ -51,6 +52,7 @@ class PerturbedLiberoEnv(LiberoEnv):
             raw, _, _, _ = self._env.step(get_libero_dummy_action())
         self.contact.drain()
         self._t = 0
+        self._make_rendering_optional()
         return self._format_raw_obs(raw), info
 
     def step(self, action):
@@ -62,3 +64,21 @@ class PerturbedLiberoEnv(LiberoEnv):
         info["contact_force_last"] = float(force[-1])  # when the F/T sensor is read
         truncated = not terminated and self._t >= self._max_episode_steps
         return obs, reward, terminated, truncated, info
+
+    def _make_rendering_optional(self) -> None:
+        """While `render` is False the camera observables repeat their last image. They keep
+        their own timing, so an image that is rendered is the same as without this."""
+        for name, observable in self._env.env._observables.items():
+            # A hard reset restores the original sensors, so they are wrapped again each episode.
+            if name.endswith("_image") and not hasattr(observable._sensor, "optional"):
+                observable.set_sensor(self._optional(observable._sensor, observable.obs))
+
+    def _optional(self, sensor, last):
+        def read(cache):
+            nonlocal last
+            if self.render:
+                last = sensor(cache)
+            return last
+
+        read.__modality__, read.optional = sensor.__modality__, True
+        return read

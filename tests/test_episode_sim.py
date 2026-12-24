@@ -1,0 +1,48 @@
+import numpy as np
+import pytest
+
+pytestmark = pytest.mark.sim
+
+RANGES = {"drawer_damping": [0.5, 4.0], "drawer_friction_n": [20.0, 60.0]}
+ACTION = np.array([0.4, -0.2, -0.5, 0.1, 0.0, 0.2, -1.0], np.float32)
+
+
+@pytest.fixture
+def make_episode():
+    from forceres.envs.episode import EpisodeSpec, SimulatedEpisode
+
+    episodes = []
+
+    def make(condition):
+        episodes.append(SimulatedEpisode(EpisodeSpec("drawer", condition, RANGES)))
+        return episodes[-1]
+
+    yield make
+    for e in episodes:  # one simulator at a time: each needs over 1 GB
+        e.close()
+
+
+def test_skipping_images_changes_nothing_else(make_episode):
+    episode, runs = make_episode("fused"), []
+    for always in (True, False):
+        episode.reset(7)
+        packets = [episode.step(ACTION, always or t % 10 == 0) for t in range(1, 13)]
+        runs.append((packets, episode.env._env.env.sim.data.qpos.copy()))
+    (full, qpos_full), (sparse, qpos_sparse) = runs
+    np.testing.assert_array_equal(qpos_full, qpos_sparse)
+    for a, b in zip(full, sparse, strict=True):
+        np.testing.assert_array_equal(a.sensed, b.sensed)
+    assert [p.vla_input is not None for p in sparse] == [t == 10 for t in range(1, 13)]
+    for name, image in full[9].vla_input[0]["pixels"].items():
+        np.testing.assert_array_equal(image, sparse[9].vla_input[0]["pixels"][name])
+        assert not np.array_equal(image, full[0].vla_input[0]["pixels"][name])
+
+
+@pytest.mark.parametrize("condition", ["privileged", "raw", "fused_no_force"])
+def test_every_condition_runs_in_the_simulator(make_episode, condition):
+    from forceres.policies.observation import sensed_size
+
+    episode = make_episode(condition)
+    for packet in (episode.reset(8), *(episode.step(ACTION, False) for _ in range(5))):
+        assert packet.sensed.shape == (sensed_size(condition),)
+        assert np.isfinite(packet.sensed).all() and np.abs(packet.sensed).max() < 300

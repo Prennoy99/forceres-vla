@@ -47,7 +47,10 @@ class FusionLayer:
         camera: PinholeCamera,
         cfg: dict | None = None,
         calibration: GravityCalibration | None = None,
+        use_force: bool = True,
     ) -> None:
+        """use_force=False drops the force sensor completely, including the contact update (E6)."""
+        self.use_force = use_force
         cfg = cfg or load_config()
         task_cfg = cfg["tasks"][task]
         self.force_torque = ForceTorquePipeline(
@@ -71,9 +74,8 @@ class FusionLayer:
         wrench = self.force_torque.step(
             frame.wrench, frame.wrench_fresh, self.rotations[-1 - age], hand.rotation
         )
-        self.ekf.step(
-            wrench.contact, self._touch(wrench.contact, hand.grip), frame.camera, frame.camera_stamp
-        )
+        contact = wrench.contact and self.use_force
+        self.ekf.step(contact, self._touch(contact, hand.grip), frame.camera, frame.camera_stamp)
         x, p = self.ekf.state
         return FusedState(
             wrench=wrench.wrench,

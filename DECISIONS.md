@@ -35,7 +35,8 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-025 | Data | Contact force averaged over one control step for H4 and the force penalty | Accepted |
 | D-026 | Data | Sensor model details the brief leaves open; k scales noise, not timing | Accepted |
 | D-027 | Data | M3 rollout logs stay on the server and laptop for now | Accepted |
-| D-028 | Architecture | Contact update: the object moves with the hand, for drawer and plate (amends D-004, D-012) | Proposed |
+| D-028 | Architecture | Contact update: the object moves with the hand, for drawer and plate (amends D-004, D-012) | Accepted |
+| D-029 | Data | Training checkpoints stay on the server for now (amends D-008) | Accepted |
 
 ---
 
@@ -310,7 +311,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Decision:** Keep the logs in `outputs/rollouts/` on the server, copied to the laptop with `scripts/sync_server.sh pull`. A Hugging Face repo is created when checkpoints or public results need one.
 
 ## D-028 · Contact update: the object moves with the hand, for drawer and plate
-2026-12-24 · Architecture · Proposed · amends D-004 and D-012
+2026-12-24 · Architecture · Accepted · amends D-004 and D-012
 
 - **Context:** D-004 and D-012 planned a contact update for the drawer only: handle position = hand position plus a fixed offset, used while the gripper is closed. The recorded episodes don't fit that. The VLA hooks the handle with open fingers (gap about 78 mm), so the "gripper closed" condition would never be met. The plate, planned as vision only, moves at almost the same speed as the hand while it is dragged.
 - **Decision:**
@@ -319,3 +320,10 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - Of the offline calibration (D-014), only the mass and centre of mass are used. Each episode has its own bias (D-026), which the running average finds.
 - **Evidence:** On the tuning episodes (10000-10009), RMSE fell from 7.7 mm with the fixed offset to 6.5 mm on the drawer, and from 16.7 mm with the camera only to 10.0 mm on the plate. Results on the 20 held-out episodes are in `results/m3/fusion_scores.csv`.
 - **Consequences:** The rule is wrong when the plate slips, pops up or flips under the hand. Those short events cause most of the large errors and the resets, mainly in failed episodes. All settings are in `configs/fusion.yaml`.
+
+## D-029 · Training checkpoints stay on the server for now
+2026-12-24 · Data · Accepted · amends D-008
+
+- **Context:** D-008 backs up checkpoints and the replay buffer to a private Hugging Face repo, because Colab and Kaggle sessions lose their disk. The server (D-020) keeps its files.
+- **Decision:** Resume checkpoints and replay buffers stay on the server, inside the project folder. Final policies are small and are copied to the laptop with `scripts/sync_server.sh pull`. Public finals still go to the Hub as in D-008.
+- **Consequences:** A disk failure on the server loses the running training, but not the finished policies.

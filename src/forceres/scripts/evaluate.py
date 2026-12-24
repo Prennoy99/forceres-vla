@@ -1,0 +1,146 @@
+"""Evaluate residual policies on dev seeds, or the VLA alone as a check of the wrapper (M4, M5).
+
+  forceres-evaluate --name m4_zero --tasks drawer plate --zero
+  forceres-evaluate --name m4_trial --tasks drawer --runs drawer_privileged_s0 --at 100000 200000
+
+Every policy meets the same 50 episodes: layout, physics, sensor noise and VLA noise come from the
+episode's seed. Writes results/<out>/<name>_{episodes,summary}.csv.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from forceres.envs.episode import EpisodeSpec, ProcessWorker
+from forceres.envs.perturbations import TASKS
+from forceres.envs.vec_residual import VecResidualVLA
+from forceres.eval.stats import wilson
+from forceres.policies.observation import sensed_size
+from forceres.policies.residual import ResidualPolicy
+from forceres.scripts.baseline import DEV_SEED_START, write_csv
+from forceres.version import REPO_ROOT, code_version
+
+
+def run_episodes(env: VecResidualVLA, policy) -> list[dict]:
+    """Run until every episode is over. Returns their summaries, ordered by seed."""
+    obs, rows = env.reset(), []
+    while env.live.any() or env.preparing:
+        actions = np.zeros((env.num_envs, 6), np.float32) if policy is None else policy(obs)
+        obs, _, _, infos = env.step(actions)
+        rows += [info["summary"] for info in infos if "summary" in info]
+    return sorted(rows, key=lambda r: r["seed"])
+
+
+def summarise(label: dict, rows: list[dict]) -> dict:
+    wins = sum(r["success"] for r in rows)
+    lo, hi = wilson(wins, len(rows))
+    steps = [r["steps"] for r in rows if r["success"]]
+    return label | {
+        "episodes": len(rows),
+        "successes": wins,
+        "success_rate": round(wins / len(rows), 3),
+        "ci_low": round(lo, 3),
+        "ci_high": round(hi, 3),
+        "mean_steps_success": round(float(np.mean(steps)), 1) if steps else "",
+        "peak_step_force_median_n": round(float(np.median([r["peak_step_force_n"] for r in rows]))),
+        "mean_force_n": round(float(np.mean([r["mean_force_n"] for r in rows])), 1),
+        "mean_correction": round(float(np.mean([r["mean_correction"] for r in rows])), 4),
+        "tracking_rmse_mm": round(float(np.mean([r["tracking_rmse_mm"] for r in rows])), 2),
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("--name", required=True)
+    p.add_argument("--zero", action="store_true", help="VLA alone through the same wrapper")
+    p.add_argument("--tasks", nargs="+", choices=list(TASKS), help="with --zero")
+    p.add_argument("--runs", nargs="*", default=[], help="folder names in outputs/train")
+    p.add_argument("--at", nargs="+", type=int, help="snapshots nearest to these steps")
+    p.add_argument("--nominal", action="store_true", help="original physics")
+    p.add_argument("--noise", type=float, default=1.0, help="sensor noise multiplier k")
+    p.add_argument("--episodes", type=int, default=50)
+    p.add_argument("--envs", type=int, default=16)
+    p.add_argument("--spares", type=int, default=2)
+    p.add_argument("--out", type=Path, default=REPO_ROOT / "results/m4")
+    args = p.parse_args()
+
+    import torch
+
+    from forceres.policies.vla import BaseVLA
+
+    torch.set_num_threads(4)
+    cfg = yaml.safe_load((REPO_ROOT / "configs/residual.yaml").read_text())
+    ranges = yaml.safe_load((REPO_ROOT / "configs/perturbations.yaml").read_text())["m1"]
+    jobs = []  # (label, task, condition, policy, wrapper config)
+    if args.zero:
+        for task in args.tasks:
+            jobs.append(({"policy": "vla", "steps": 0}, task, "fused", None, cfg))
+    for run in args.runs:
+        folder = REPO_ROOT / "outputs/train" / run
+        saved = json.loads((folder / "config.json").read_text())
+        files = sorted((folder / "policies").glob("step_*.npz"))
+        steps = [int(f.stem.split("_")[1]) for f in files]
+        for i in sorted({int(np.argmin(np.abs(np.array(steps) - at))) for at in args.at or steps}):
+            label = {"policy": run, "steps": steps[i]}
+            policy = ResidualPolicy.load(files[i])
+            jobs.append((label, saved["task"], saved["condition"], policy, saved["config"]))
+
+    vla, start = BaseVLA(), time.time()
+    all_rows, summary, pools = [], [], {}
+    try:
+        for label, task, condition, policy, wrapper in jobs:
+            if (task, condition) not in pools:
+                for workers in pools.values():
+                    for w in workers:
+                        w.close()
+                spec = EpisodeSpec(task, condition, None if args.nominal else ranges, args.noise)
+                pools = {
+                    (task, condition): [ProcessWorker(spec) for _ in range(args.envs + args.spares)]
+                }
+            env = VecResidualVLA(
+                pools[task, condition],
+                args.envs,
+                vla,
+                sensed_size(condition),
+                wrapper,
+                task,
+                DEV_SEED_START,
+                max_episodes=args.episodes,
+            )
+            rows = run_episodes(env, policy)
+            label = {"task": task, **label, "physics": "nominal" if args.nominal else "perturbed"}
+            all_rows += [label | r for r in rows]
+            summary.append(summarise(label, rows))
+            s = summary[-1]
+            print(
+                f"{task:6} {label['policy']:24} {label['steps']:>7} steps: "
+                f"{s['successes']}/{s['episodes']} (CI {s['ci_low']:.2f}-{s['ci_high']:.2f}), "
+                f"correction {s['mean_correction']:.3f}, {time.time() - start:.0f}s",
+                flush=True,
+            )
+    finally:
+        for workers in pools.values():
+            for w in workers:
+                w.close()
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_csv(args.out / f"{args.name}_episodes.csv", all_rows)
+    write_csv(args.out / f"{args.name}_summary.csv", summary)
+    meta = {
+        "code_version": code_version(),
+        "command": vars(args) | {"out": args.out.name},
+        "ranges": None if args.nominal else ranges,
+        "wall_clock_s": round(time.time() - start),
+    }
+    (args.out / f"{args.name}_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
