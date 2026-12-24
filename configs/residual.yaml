@@ -7,17 +7,19 @@ wrapper:
 
 reward:                        # training only, so it may use simulator truth
   success: 1.0
-  residual_penalty: 0.0005     # per step, times the mean squared correction (before clipping)
+  residual_penalty: 0.002      # per step, times the mean squared correction (before clipping)
   force_penalty: 0.005         # per step, times the relative excess over the threshold, at most 2
   force_threshold_n: {drawer: 160.0, plate: 122.0}   # 50 ms average (D-025)
 
 sac:
   total_steps: 300000
   warmup_steps: 10000          # zero correction plus slowly varying noise
-  warmup_noise: 0.3
+  warmup_noise: 0.1            # 0.3 pushes the hand several cm off course between two VLA plans
   warmup_correlation: 0.9      # step to step, so that a push lasts long enough to matter
-  initial_std: 0.2
-  learning_rate: 0.0003
+  policy_starts: 20000         # until then only the critic learns
+  initial_std: 0.1
+  learning_rate: 0.0003        # critic
+  policy_learning_rate: 0.0001
   buffer_size: 300000
   # Few large updates instead of many small ones: an update takes about 24 ms on the server
   # whatever its batch size. Each stored step is still used about 256 times.

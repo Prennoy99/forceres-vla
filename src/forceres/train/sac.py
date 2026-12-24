@@ -1,7 +1,11 @@
 """SAC for the residual, on top of Stable-Baselines3.
 
-Four changes: the policy starts as "no correction", the warm-up explores around that, waiting
-robots are left out of the replay buffer, and they are left out of the input statistics.
+Changes for learning a correction to a policy that already works:
+- The policy starts as "no correction", and the warm-up explores closely around that.
+- The policy stays frozen until the critic has learned something. Otherwise it follows random
+  value estimates and gives up the good starting point within a few hundred updates.
+- The critic uses layer normalisation, which limits overestimation for unseen actions.
+- Waiting robots are left out of the replay buffer and of the input statistics.
 """
 
 from __future__ import annotations
@@ -17,6 +21,8 @@ import torch
 from stable_baselines3 import SAC
 from stable_baselines3.common.buffers import ReplayBuffer
 from stable_baselines3.common.vec_env import VecNormalize
+from stable_baselines3.sac.policies import SACPolicy
+from torch import nn
 
 
 class LiveReplayBuffer(ReplayBuffer):
@@ -60,6 +66,20 @@ class LiveNormalize(VecNormalize):
         return self.normalize_obs(self.old_obs)
 
 
+class LayerNormCriticPolicy(SACPolicy):
+    def make_critic(self, features_extractor=None):
+        critic = super().make_critic(features_extractor)
+        for i, net in enumerate(critic.q_networks):
+            layers = []
+            for layer in net:
+                layers.append(layer)
+                if isinstance(layer, nn.Linear) and layer.out_features > 1:
+                    layers.append(nn.LayerNorm(layer.out_features))
+            critic.q_networks[i] = nn.Sequential(*layers)
+            setattr(critic, f"qf{i}", critic.q_networks[i])
+        return critic.to(self.device)
+
+
 class ResidualSAC(SAC):
     def __init__(
         self,
@@ -67,8 +87,11 @@ class ResidualSAC(SAC):
         initial_std: float = 0.2,
         warmup_noise: float = 0.3,
         warmup_correlation: float = 0.9,
+        policy_starts: int = 0,
+        policy_learning_rate: float = 3e-4,
         **kwargs,
     ) -> None:
+        self.policy_starts, self.policy_learning_rate = policy_starts, policy_learning_rate
         self.initial_std, self.warmup_noise = initial_std, warmup_noise
         self.warmup_correlation, self.warmup_state = warmup_correlation, None
         super().__init__(*args, **kwargs)
@@ -80,6 +103,14 @@ class ResidualSAC(SAC):
             self.actor.mu.bias.zero_()
             self.actor.log_std.weight.zero_()
             self.actor.log_std.bias.fill_(float(np.log(self.initial_std)))
+
+    def _update_learning_rate(self, optimizers) -> None:
+        super()._update_learning_rate(optimizers)
+        frozen = self.num_timesteps < self.policy_starts
+        for optimizer in optimizers:
+            if optimizer is not self.critic.optimizer:  # the policy and the entropy weight
+                for group in optimizer.param_groups:
+                    group["lr"] = 0.0 if frozen else self.policy_learning_rate
 
     def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
         if self.num_timesteps >= learning_starts:
@@ -97,7 +128,7 @@ class ResidualSAC(SAC):
 
 def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -> ResidualSAC:
     return ResidualSAC(
-        "MlpPolicy",
+        LayerNormCriticPolicy,
         env,
         learning_rate=cfg["learning_rate"],
         buffer_size=cfg["buffer_size"],
@@ -114,6 +145,8 @@ def make_model(env: LiveNormalize, cfg: dict, seed: int, device: str = "auto") -
         initial_std=cfg["initial_std"],
         warmup_noise=cfg["warmup_noise"],
         warmup_correlation=cfg["warmup_correlation"],
+        policy_starts=cfg["policy_starts"],
+        policy_learning_rate=cfg["policy_learning_rate"],
         seed=seed,
         device=device,
     )

@@ -24,6 +24,8 @@ SAC = {
     "warmup_noise": 0.3,
     "warmup_correlation": 0.9,
     "initial_std": 0.2,
+    "policy_starts": 0,
+    "policy_learning_rate": 3e-4,
     "learning_rate": 3e-4,
     "buffer_size": 1000,
     "batch_size": 32,
@@ -130,3 +132,23 @@ def test_a_kill_while_saving_leaves_a_usable_checkpoint(tmp_path):
     assert (
         load_checkpoint(find_checkpoint(tmp_path), fresh_venv(), "cpu")[1]["episodes_prepared"] == 2
     )
+
+
+def test_policy_is_frozen_until_the_critic_has_learned():
+    model = model_for_tests(policy_starts=150)
+    critic = model.critic.q_networks[0][0].weight.detach().clone()
+    model.learn(120)
+    assert not torch.equal(model.critic.q_networks[0][0].weight, critic)
+    assert model.actor.mu.weight.abs().max() == 0 and model.log_ent_coef.exp().item() < 0.0101
+    model.learn(90, reset_num_timesteps=False)
+    assert model.actor.mu.weight.abs().max() > 0
+
+
+def test_critic_layer_norms_are_trained_and_copied_to_the_target():
+    model = model_for_tests()
+    names = [n for n, m in model.critic.named_modules() if isinstance(m, torch.nn.LayerNorm)]
+    assert len(names) == 4  # two hidden layers in each of the two critics
+    trained = {id(p) for g in model.critic.optimizer.param_groups for p in g["params"]}
+    assert trained == {id(p) for p in model.critic.parameters()}
+    for a, b in zip(model.critic.parameters(), model.critic_target.parameters(), strict=True):
+        assert torch.equal(a, b)
