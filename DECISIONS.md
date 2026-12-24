@@ -28,6 +28,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-018 | Tooling | uv, Python 3.12, pinned stack, CPU/CUDA torch extras | Accepted |
 | D-019 | Process | Local git first; private GitHub repo until M8; repo names | Accepted |
 | D-020 | Compute | University A6000 server replaces Colab and Kaggle; GPU 1 only | Accepted |
+| D-021 | Architecture | Base checkpoint: `lerobot/smolvla_libero` (completes D-001) | Accepted |
 
 ---
 
@@ -218,3 +219,19 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - Replaces the Colab/Kaggle parts of D-015, D-016, D-018 and D-019. The rest of those decisions stands, including the `cu126` extra, which the server uses.
   - The weekly quota no longer applies. The M5 estimate becomes wall-clock days on the server, bounded by its shared CPU, memory and disk.
   - M0 acceptance changes from "laptop and Colab" to "laptop and server".
+
+## D-021 · Base checkpoint: `lerobot/smolvla_libero`
+2026-12-24 · Architecture · Accepted
+
+- **Context:** D-001 requires a SmolVLA checkpoint that covers LIBERO-Goal and leaves the exact name to M1. Two well-used candidates load in LeRobot 0.6.1. The dataset `lerobot/libero` that the chosen one was trained on contains 40 tasks, including our three.
+- **Evidence:** 10 nominal episodes per task, replanning every 10 steps, seed 1000. A selection check, not a headline result.
+
+  | Checkpoint | Drawer | Plate | Knob |
+  | --- | --- | --- | --- |
+  | `lerobot/smolvla_libero` | 10/10 | 10/10 | 10/10 |
+  | `HuggingFaceVLA/smolvla_libero` | 6/10 | 6/10 | 9/10 |
+
+- **Decision:** Use `lerobot/smolvla_libero`, pinned to revision `1611e7bf8e0769ca05e39c7604fdee32a96dd82d`.
+- **Consequences:**
+  - It expects cameras named `camera1` and `camera2`, so `observation.images.image` and `observation.images.image2` must be renamed to those.
+  - Nominal success is near its ceiling, so any headroom for the residual has to come from the perturbations. The M1 headroom gate decides whether they are strong enough.

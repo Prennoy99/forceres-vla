@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M0, in progress (laptop and server done; CI remote pending) · **Last updated:** 2026-12-24
+**Current milestone:** M1, in progress (first checks done). M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -18,7 +18,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | ID | Milestone | Status | Runs on |
 | --- | --- | --- | --- |
 | M0 | Scaffold and environment | In progress | Laptop, server |
-| M1 | Baseline and feasibility (gate) | Not started | Server |
+| M1 | Baseline and feasibility (gate) | In progress | Server |
 | M2 | Sensor models | Not started | Laptop |
 | M3 | Fusion layer | Not started | Laptop |
 | M4 | Residual RL infrastructure | Not started | Server |
@@ -47,10 +47,10 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 
 ### M1 · Baseline and feasibility (gate)
 Use **dev seeds** for all of it (D-007).
-- [ ] Find and record the name of a SmolVLA checkpoint that covers LIBERO-Goal (D-001)
+- [x] Find and record the name of a SmolVLA checkpoint that covers LIBERO-Goal (D-001): `lerobot/smolvla_libero`, 30/30 nominal episodes (D-021)
 - [x] Confirm the exact LIBERO-Goal names for the three tasks. Found in M0 (`libero_goal` task IDs): 0 `open_the_middle_drawer_of_the_cabinet`, 5 `push_the_plate_to_the_front_of_the_stove`, 7 `turn_on_the_stove`
-- [ ] Confirm the F/T sensor attribute name, and that its values change on contact
-- [ ] Confirm ground-truth contact force can be read at substep resolution (D-002)
+- [x] Confirm the F/T sensor attribute name, and that its values change on contact: `robot.ee_force` and `robot.ee_torque`; about 5 N in free space, 147–335 N mean when pressed down (`forceres-probe-force`)
+- [x] Confirm ground-truth contact force can be read at substep resolution (D-002): 25 substeps per step. Reading only the last one missed up to 431 N of a peak
 - [ ] Find the episode step limit for LIBERO-Goal (D-013). M0 note: LeRobot 0.6.1 uses 300 for `libero_goal`, and `LiberoEnv.step` always returns `truncated=False`, so our wrapper must apply the time limit itself
 - [ ] Implement the perturbations, using the train and eval ranges from D-007
 - [ ] Run the nominal and perturbed baselines (50 dev episodes per task) and pass the headroom gate, adjusting strengths or tasks if needed
@@ -100,3 +100,4 @@ Use **dev seeds** for all of it (D-007).
 - 2026-10-14: Plan created from the brief and a design review (D-001 to D-017).
 - 2026-10-14: M0 started. Toolchain (D-018) and repo hosting (D-019) decided; laptop smoke test passes.
 - 2026-12-24: GPU work moved from Colab/Kaggle to the university A6000 server (D-020). Server smoke test passes.
+- 2026-12-24: M1 started. Base checkpoint chosen (D-021); force sensor and substep contact force confirmed.

@@ -26,11 +26,12 @@ push)
     ;;
 pull)
     # Resume checkpoints and replay buffers stay on the server: too large for the laptop.
+    # gpu_hours.csv is edited on the laptop, so the server's old copy must not replace it.
     for d in outputs results; do
         if ssh "$SERVER" "test -d '$REMOTE/$d'"; then
             mkdir -p "$d"
             # --backup keeps the laptop's copy as <file>.bak if the server's version differs.
-            rsync -rltci --backup --suffix=.bak --exclude='checkpoints/' --exclude='replay_buffer*' \
+            rsync -rltci --backup --suffix=.bak --exclude='checkpoints/' --exclude='replay_buffer*' --exclude='gpu_hours.csv' \
                 "$SERVER:$REMOTE/$d/" "$d/"
         fi
     done
