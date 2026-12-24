@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M4, in progress. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
+**Current milestone:** M4 finished, D-030 and D-031 to be confirmed. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -21,7 +21,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M1 | Baseline and feasibility (gate) | Done | Server |
 | M2 | Sensor models | Done | Laptop |
 | M3 | Fusion layer | Done | Laptop |
-| M4 | Residual RL infrastructure | Not started | Server |
+| M4 | Residual RL infrastructure | Finished, to be confirmed | Server |
 | M5a | Training: drawer | Not started | Server |
 | M6a | Evaluation: drawer | Not started | Server |
 | M5b/c | Training: plate, knob | Not started | Server |
@@ -113,6 +113,29 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - Truncation unit test (D-013); checkpoint and resume on the server's disk (D-029).
 - **Accept:** with the residual forced to zero, success matches E1 within its CI; a killed run resumes correctly; a short E2 run on the drawer shows learning progress.
 
+| Check | Result |
+| --- | --- |
+| Zero residual against E1 | **Pass.** Drawer 24/50 (E1: 26/50), plate 24/50 (24/50); 94 of 100 episodes end the same way |
+| Killed run resumes | **Pass.** Continued from the last checkpoint at 40,000 steps, no seed used twice, no workers left behind |
+| Ground-truth leakage | **Pass.** Tests fail if E3, E4 or E6 receive ground truth, or change without a new sensor reading |
+| Learning progress on the drawer | **Pass**, see below |
+
+**Drawer trials**, one training run each, 100,000 steps, last policy. "Tuning" episodes are dev seeds used to choose settings, "new" ones are seeds 20000 to 20049:
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| VLA alone | 24/50 | 23/50 | 47/50 | 47/50 |
+| E4, realistic sensors | 36/50 | 32/50 | 49/50 | 50/50 |
+| E2, simulator knowledge | 46/50 | 42/50 | 23/50 | 33/50 |
+| E2 without progress reward | 37/50 | 39/50 | 39/50 | 44/50 |
+
+- On the new perturbed episodes, E4 fixes 11 of the VLA's failures and breaks 2 of its successes (exact sign test p = 0.02).
+- E2 fails on the normal drawer because of its friction input (D-031). E4 is not affected.
+- Above 50 N of friction E4 solves 5/18 new episodes, the VLA alone 0/18.
+- **Speed:** 72 steps per second for each of two runs in parallel, so about 1.2 h per 300,000-step run and 14 to 15 h for 24 runs. Each run needs about 40 GB of the server's 125 GB of memory.
+
+**Before M5:** a short repeat of E2 and E4 with normal episodes in training, and a first plate trial (needs a progress measure for the plate).
+
 ### M5 · Training (task by task, D-016)
 - For each task: E2 → E4 → E3 → E6, 3 seeds each. After the E2 runs, apply the E2 gate on dev seeds.
 - Order: M5a drawer → M5b plate → M5c knob.
@@ -144,3 +167,4 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - 2026-12-24: D-026 and D-027 accepted, M2 done. M3 started.
 - 2026-12-24: M3 fusion layer finished. The contact update is changed from the plan (D-028, proposed).
 - 2026-12-24: D-028 and D-029 accepted, M3 done. M4 started.
+- 2026-12-24: M4 finished. Training setup (D-030) and normal episodes in training (D-031) are proposed.

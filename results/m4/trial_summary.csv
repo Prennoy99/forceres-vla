@@ -1,0 +1,10 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+drawer,tune_share_slow,60000,perturbed,50,25,0.5,0.366,0.634,165.5,146,35.3,0.2307,7.39
+drawer,tune_share_slow,80000,perturbed,50,37,0.74,0.604,0.841,167.4,123,36.0,0.2584,7.51
+drawer,tune_share_slow,100000,perturbed,50,46,0.92,0.812,0.968,149.4,96,33.9,0.2177,7.27
+drawer,trial_no_progress,60000,perturbed,50,27,0.54,0.404,0.67,184.4,115,30.1,0.2111,7.9
+drawer,trial_no_progress,80000,perturbed,50,36,0.72,0.583,0.825,159.7,121,30.9,0.2056,7.47
+drawer,trial_no_progress,100000,perturbed,50,37,0.74,0.604,0.841,150.2,121,31.4,0.1857,7.36
+drawer,trial_fused,60000,perturbed,50,20,0.4,0.276,0.538,138.4,130,23.5,0.2083,7.58
+drawer,trial_fused,80000,perturbed,50,35,0.7,0.562,0.809,154.2,126,31.6,0.2113,7.34
+drawer,trial_fused,100000,perturbed,50,36,0.72,0.583,0.825,161.0,119,31.9,0.1962,7.25

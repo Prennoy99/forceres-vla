@@ -1,0 +1,27 @@
+{
+  "code_version": "d4af947195cb",
+  "command": {
+    "name": "check_new_seeds_nominal",
+    "zero": true,
+    "tasks": [
+      "drawer"
+    ],
+    "runs": [
+      "tune_share_slow",
+      "trial_no_progress",
+      "trial_fused"
+    ],
+    "at": [
+      100000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 20000,
+    "envs": 16,
+    "spares": 2,
+    "out": "m4"
+  },
+  "ranges": null,
+  "wall_clock_s": 271
+}

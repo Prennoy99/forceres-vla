@@ -1,0 +1,5 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+drawer,vla,0,nominal,50,47,0.94,0.838,0.979,132.6,117,22.2,0.0,8.1
+drawer,tune_share_slow,100000,nominal,50,33,0.66,0.522,0.776,123.9,86,25.1,0.3223,12.55
+drawer,trial_no_progress,100000,nominal,50,44,0.88,0.762,0.944,131.0,98,20.7,0.2826,9.05
+drawer,trial_fused,100000,nominal,50,50,1.0,0.929,1.0,111.8,116,19.6,0.186,9.73

@@ -37,6 +37,8 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-027 | Data | M3 rollout logs stay on the server and laptop for now | Accepted |
 | D-028 | Architecture | Contact update: the object moves with the hand, for drawer and plate (amends D-004, D-012) | Accepted |
 | D-029 | Data | Training checkpoints stay on the server for now (amends D-008) | Accepted |
+| D-030 | Architecture | Residual training setup: shared VLA calls, stabilised SAC, drawer progress reward | Proposed |
+| D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Proposed |
 
 ---
 
@@ -327,3 +329,25 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Context:** D-008 backs up checkpoints and the replay buffer to a private Hugging Face repo, because Colab and Kaggle sessions lose their disk. The server (D-020) keeps its files.
 - **Decision:** Resume checkpoints and replay buffers stay on the server, inside the project folder. Final policies are small and are copied to the laptop with `scripts/sync_server.sh pull`. Public finals still go to the Hub as in D-008.
 - **Consequences:** A disk failure on the server loses the running training, but not the finished policies.
+
+## D-030 · Residual training setup: shared VLA calls, stabilised SAC, drawer progress reward
+2026-12-24 · Architecture · Proposed
+
+- **Context:** The brief leaves the training details open. Plain SAC lost the VLA's good starting point as soon as learning began, and one run fell to 0/50 halfway through. All settings are in `configs/residual.yaml`.
+- **Decision:**
+  - **Environment:** 16 robots replan together, because a VLA call costs almost the same for 1 as for 16. A robot that finishes early waits; its waiting steps are not learned from.
+  - **Limits:** the correction is at most 0.3 (position) and 0.15 (rotation) of the action range of -1 to 1.
+  - **Changes to SAC:** the policy starts at zero correction and stays frozen for 20,000 steps while the critic learns; 4 of 16 robots keep near-zero corrections throughout; the entropy bonus is left out of the critic's target; the critic uses layer normalisation; an anchor term pulls the policy towards zero.
+  - **Update schedule:** 0.25 updates per step with batches of 1024, because an update takes about 24 ms on the server whatever its size.
+  - **Reward:** +1 for success and up to +1 for drawer progress. The brief lists progress as an ablation; the runs without it are kept as that ablation.
+  - **Observation:** the object's position is given relative to the hand. E2 also sees the episode's true friction and damping. E6 drops the force sensor from the object tracker as well, not only from the policy's inputs.
+- **Evidence:** one training run each, 100,000 steps, see PLAN.md M4. The settings were chosen on dev seeds 10000 to 10049.
+- **Consequences:** With one run per variant, the gain from the progress reward (42/50 against 39/50 on new episodes) is not established.
+
+## D-031 · 20% normal episodes in training; check seeds 20000–20049
+2026-12-24 · Data · Proposed · amends D-007 and D-022
+
+- **Context:** Training used only perturbed drawers (16 to 75 N of friction). On the normal drawer (0 N), the E2 policy solved 23/50, against 47/50 for the VLA alone. Most failures missed the handle.
+- **Evidence:** The cause is E2's friction input, which was never 0 in training. Told 20 N or 35 N instead, the same policy solved 50/50 on the same normal drawers. E4 has no such input and solved 49/50.
+- **Decision:** 20% of training episodes use the original physics. Every trained policy is also evaluated on normal physics. Seeds 20000 to 20049 are used only for checks, never for choosing settings, because the dev seeds are now used for tuning.
+- **Consequences:** The M4 trials were trained without normal episodes. The change has unit tests but no training run yet.
