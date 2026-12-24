@@ -5,7 +5,7 @@ from __future__ import annotations
 import multiprocessing as mp
 import os
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import KW_ONLY, dataclass, field
 
 import numpy as np
 
@@ -31,6 +31,7 @@ class EpisodeSpec:
     task: str
     condition: str  # see policies.observation.CONDITIONS
     ranges: dict | None  # perturbation ranges, None for the original physics
+    _: KW_ONLY
     nominal_share: float = 0.0  # share of episodes with the original physics, for training
     noise_scale: float = 1.0  # k in the sensor models
     official_layouts: bool = False  # the 50 test layouts, M6 only (D-022)

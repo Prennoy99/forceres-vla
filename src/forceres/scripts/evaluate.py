@@ -18,7 +18,7 @@ import numpy as np
 import yaml
 
 from forceres.envs.episode import EpisodeSpec, ProcessWorker
-from forceres.envs.perturbations import TASKS
+from forceres.envs.perturbations import TASKS, Perturbation
 from forceres.envs.vec_residual import VecResidualVLA
 from forceres.eval.stats import wilson
 from forceres.policies.observation import sensed_size
@@ -35,6 +35,14 @@ def run_episodes(env: VecResidualVLA, policy) -> list[dict]:
         obs, _, _, infos = env.step(actions)
         rows += [info["summary"] for info in infos if "summary" in info]
     return sorted(rows, key=lambda r: r["seed"])
+
+
+def check_physics(rows: list[dict], nominal: bool) -> None:
+    """Refuse to label normal episodes as perturbed, or the other way round."""
+    normal = Perturbation().as_dict()
+    changed = [any(r[name] != value for name, value in normal.items()) for r in rows]
+    if any(changed) if nominal else not all(changed):
+        raise RuntimeError(f"expected nominal={nominal}, but {sum(changed)} episodes are perturbed")
 
 
 def summarise(label: dict, rows: list[dict]) -> dict:
@@ -102,7 +110,8 @@ def main() -> None:
                 for workers in pools.values():
                     for w in workers:
                         w.close()
-                spec = EpisodeSpec(task, condition, None if args.nominal else ranges, args.noise)
+                physics = None if args.nominal else ranges
+                spec = EpisodeSpec(task, condition, physics, noise_scale=args.noise)
                 pools = {
                     (task, condition): [ProcessWorker(spec) for _ in range(args.envs + args.spares)]
                 }
@@ -117,6 +126,7 @@ def main() -> None:
                 max_episodes=args.episodes,
             )
             rows = run_episodes(env, policy)
+            check_physics(rows, args.nominal)
             label = {"task": task, **label, "physics": "nominal" if args.nominal else "perturbed"}
             all_rows += [label | r for r in rows]
             summary.append(summarise(label, rows))

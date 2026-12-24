@@ -170,3 +170,18 @@ def test_drawer_progress():
     for moved, share in ((0.0, 0.0), (-0.01, 0.0), (0.07, 0.5), (0.2, 1.0)):
         done = task_progress("drawer", start, start + [0.0, moved, 0.0])
         np.testing.assert_allclose(done, share, atol=1e-9)
+
+
+def test_evaluation_refuses_mislabelled_physics():
+    from forceres.envs.episode import EpisodeSpec
+    from forceres.envs.perturbations import Perturbation
+    from forceres.scripts.evaluate import check_physics
+
+    normal, stiff = Perturbation().as_dict(), Perturbation(drawer_friction_n=30.0).as_dict()
+    check_physics([normal] * 2, nominal=True)
+    check_physics([stiff] * 2, nominal=False)
+    for rows, nominal in (([normal, stiff], True), ([normal, stiff], False)):
+        with pytest.raises(RuntimeError):
+            check_physics(rows, nominal)
+    with pytest.raises(TypeError):  # optional settings only by name
+        EpisodeSpec("drawer", "fused", None, 1.0)
