@@ -172,6 +172,23 @@ def test_drawer_progress():
         np.testing.assert_allclose(done, share, atol=1e-9)
 
 
+def test_plate_progress():
+    from forceres.train.reward import task_progress
+
+    start = np.array([0.71, -0.02, 0.0])  # typical; the goal square starts at x = 0.65, y = 0.17
+    for x, y, share in (
+        (0.71, -0.02, 0.0),
+        (0.75, -0.10, 0.0),  # pushed away from the goal
+        (0.68, 0.075, 0.5),
+        (0.64, 0.18, 1.0),  # just inside
+        (0.61, 0.21, 1.0),
+    ):
+        done = task_progress("plate", start, np.array([x, y, 0.0]))
+        np.testing.assert_allclose(done, share, atol=1e-9)
+    edge = task_progress("plate", start, np.array([0.60, 0.26, 0.0]))
+    assert task_progress("plate", start, np.array([0.60, 0.36, 0.0])) < edge < 1.0  # overshoot
+
+
 def test_evaluation_refuses_mislabelled_physics():
     from forceres.envs.episode import EpisodeSpec
     from forceres.envs.perturbations import Perturbation
