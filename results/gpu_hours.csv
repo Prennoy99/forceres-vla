@@ -1,2 +1,4 @@
 date,platform,gpu,milestone,run_id,config,seed,gpu_hours,notes
 2026-12-24,adserver,RTX A6000,M1,ckpt-select,lerobot-eval nominal,1000,0.08,"two checkpoints, 3 tasks; wall-clock of parallel evals"
+2026-12-24,adserver,RTX A6000,M1,sweeps,configs/perturbations.yaml,10000-10049,0.35,"strength sweeps, first gate attempt, timing"
+2026-12-24,adserver,RTX A6000,M1,gate,configs/perturbations.yaml,10000-10049,0.30,"600 episodes, 19 workers"

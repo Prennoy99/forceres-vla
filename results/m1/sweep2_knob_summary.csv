@@ -1,0 +1,6 @@
+task,condition,replan,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_force_p95_success_n,peak_step_force_p95_success_n,unstable_episodes
+knob,fix:knob_offset_m=0.02,10,10,10,1.0,0.722,1.0,90.3,1331.3,381.7,0
+knob,fix:knob_friction_nm=1,10,10,9,0.9,0.596,0.982,77.6,1228.0,379.0,0
+knob,fix:knob_friction_nm=2,10,10,10,1.0,0.722,1.0,96.4,1295.1,378.4,0
+knob,fix:knob_friction_nm=4,10,10,9,0.9,0.596,0.982,82.2,1251.7,388.8,0
+knob,fix:knob_friction_nm=8,10,10,9,0.9,0.596,0.982,106.4,914.2,392.4,0

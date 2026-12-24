@@ -1,0 +1,28 @@
+{
+  "code_version": "5314a9f90686",
+  "command": {
+    "name": "sweep_knob",
+    "conditions": [
+      "fix:knob_offset_m=0.04",
+      "fix:knob_offset_m=0.06",
+      "fix:knob_friction_nm=15",
+      "fix:knob_friction_nm=30",
+      "fix:knob_damping=30",
+      "fix:knob_damping=100"
+    ],
+    "tasks": [
+      "knob"
+    ],
+    "replan": [
+      10
+    ],
+    "episodes": 10,
+    "workers": 18,
+    "videos": false,
+    "action_gain": 1.0,
+    "out": "m1"
+  },
+  "ranges": {},
+  "wall_clock_s": 117,
+  "workers": 18
+}

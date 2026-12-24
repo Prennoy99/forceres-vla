@@ -1,0 +1,4 @@
+task,condition,replan,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_force_p95_success_n,peak_step_force_p95_success_n,unstable_episodes
+drawer,fix:drawer_friction_n=40,10,10,10,1.0,0.722,1.0,146.6,928.3,166.4,0
+drawer,fix:drawer_friction_n=60,10,10,1,0.1,0.018,0.404,204.0,468.7,136.7,0
+drawer,fix:drawer_friction_n=80,10,10,0,0.0,0.0,0.278,,,,0

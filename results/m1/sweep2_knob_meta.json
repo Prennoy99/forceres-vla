@@ -1,0 +1,27 @@
+{
+  "code_version": "0c4cce809031-dirty",
+  "command": {
+    "name": "sweep2_knob",
+    "conditions": [
+      "fix:knob_offset_m=0.02",
+      "fix:knob_friction_nm=1",
+      "fix:knob_friction_nm=2",
+      "fix:knob_friction_nm=4",
+      "fix:knob_friction_nm=8"
+    ],
+    "tasks": [
+      "knob"
+    ],
+    "replan": [
+      10
+    ],
+    "episodes": 10,
+    "workers": 5,
+    "videos": false,
+    "action_gain": 1.0,
+    "out": "m1"
+  },
+  "ranges": {},
+  "wall_clock_s": 207,
+  "workers": 5
+}

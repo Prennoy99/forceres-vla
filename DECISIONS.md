@@ -30,6 +30,9 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-020 | Compute | University A6000 server replaces Colab and Kaggle; GPU 1 only | Accepted |
 | D-021 | Architecture | Base checkpoint: `lerobot/smolvla_libero` (completes D-001) | Accepted |
 | D-022 | Data | Generated layouts for train and dev; the 50 official layouts for test only | Accepted |
+| D-023 | Architecture | Replanning interval N = 10 (completes D-003) | Accepted |
+| D-024 | Scope | Perturbation definitions and ranges after the headroom gate; knob task put on hold | Proposed |
+| D-025 | Data | Contact force averaged over one control step for H4 and the force penalty | Proposed |
 
 ---
 
@@ -246,3 +249,39 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - **Train and dev:** sampled layouts. Dev seeds are 10000 to 10049; training seeds start at 1000000.
   - **Test:** the 50 official layouts, each used once per trained policy with its own perturbation draw. This keeps 3 × 50 = 150 episodes (D-006).
 - **Consequences:** "Nominal" in M1 means original physics on sampled layouts. The first 10 official layouts were used once, under nominal physics, to choose the checkpoint (D-021). They are not used again before M6.
+
+## D-023 · Replanning interval N = 10
+2026-12-24 · Architecture · Accepted
+
+- **Context:** D-003 picks N from {5, 10} by dev-seed success and step time, then freezes it.
+- **Evidence** (`results/m1/gate_summary.csv`, 50 dev episodes per cell): on the perturbed drawer, N = 10 solved 26/50 and N = 5 solved 18/50 on the same seeds. The other tasks differ by at most 2 episodes. N = 10 also needs half as many VLA calls.
+- **Decision:** N = 10, fixed for all experiments.
+
+## D-024 · Perturbation definitions and ranges after the headroom gate; knob task put on hold
+2026-12-24 · Scope · Proposed
+
+- **Context:** Three of the brief's perturbations do little or nothing in LIBERO as written:
+  - The drawer's dry friction is 0, so a multiplier has no effect.
+  - MuJoCo takes the larger friction of two touching geoms (plate 0.95, table 0.6), so scaling only the table is hidden by the plate.
+  - The plate weighs 11.5 g, so x3 is still negligible.
+
+  A 2 cm knob offset can also place the knob inside the burner, which made the simulation unstable.
+- **Decision (proposed):**
+
+  | Task | Evaluation range | VLA alone, nominal | VLA alone, perturbed |
+  | --- | --- | --- | --- |
+  | Drawer | dry friction 20–60 N, damping x0.5–x4 | 47/50 | 26/50 |
+  | Plate | sliding friction x0.5–x2 (plate and table together), mass x0.5–x3 | 46/50 | 24/50 |
+  | Knob | offset up to 2 cm, damping x1–x3 | 49/50 | 48/50 |
+
+  - Drawer and plate pass the headroom gate and go ahead. Training ranges are 25% wider on both sides (D-007).
+  - The knob fails the gate: the VLA is above 90% when perturbed. Single changes only stop it at unrealistic levels: dry friction of 8 Nm still gives 9/10 and 15 Nm gives 0/10, and 15 Nm means over 400 N at the knob's 3.4 cm radius. It is put on hold, and whether to replace it with another LIBERO-Goal task is decided after the drawer slice (D-016).
+  - Collisions between a shifted knob and the stove body are switched off.
+- **Consequences:** M5 has 24 runs instead of 36. The plate failures come from dragging the plate by friction from above, which stops working at about x1.2. Whether a small residual can fix that is open, and the E2 gate (D-016) will show it.
+
+## D-025 · Contact force averaged over one control step for H4 and the force penalty
+2026-12-24 · Data · Proposed
+
+- **Context:** D-002 and D-013 use the highest force of any single 2 ms substep. In successful nominal episodes the 95th percentile of that is 725 N (drawer) and 513 N (plate). These are very short impacts between stiff simulated contacts, well above what the arm sustains.
+- **Decision (proposed):** Average the ground-truth contact force over each control step (25 substeps, 50 ms) and use the highest such value per episode. The thresholds from D-013 become **160 N** (drawer) and **122 N** (plate). The single-substep peak is still logged.
+- **Consequences:** The force penalty and H4 react to sustained pushing, which the residual can control, and not to solver spikes.
