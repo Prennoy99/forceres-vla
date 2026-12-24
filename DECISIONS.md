@@ -27,6 +27,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-017 | Process | Living docs: DECISIONS.md, PLAN.md | Accepted |
 | D-018 | Tooling | uv, Python 3.12, pinned stack, CPU/CUDA torch extras | Accepted |
 | D-019 | Process | Local git first; private GitHub repo until M8; repo names | Accepted |
+| D-020 | Compute | University A6000 server replaces Colab and Kaggle; GPU 1 only | Accepted |
 
 ---
 
@@ -203,3 +204,17 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - Once the repo is pushed it stays private until M8, then becomes public for the write-up.
   - Names: GitHub `Prennoy99/forceres-vla`. Hugging Face: `forceres-ckpt` (private) and `forceres-vla` (public), created when first needed, under the user's HF account.
 - **Consequences:** Colab gets the code from a `git archive` tarball until the remote exists. The notebook also accepts a clone URL with a `GH_TOKEN` secret.
+
+## D-020 · University A6000 server replaces Colab and Kaggle; GPU 1 only
+2026-12-24 · Compute · Accepted
+
+- **Context:** The brief, D-015 and D-016 plan GPU work around Colab sessions and Kaggle's weekly quota of about 30 GPU-hours. Two university servers are now available. The A100 server (4 × 40 GB) had only 59 GB of free disk; the A6000 server (2 × 48 GB, 64 CPU threads, 125 GB RAM) had 394 GB.
+- **Decision:**
+  - All GPU work runs on the A6000 server (SSH alias `adserver`). Colab and Kaggle are no longer used. The A100 server is the fallback if M1 shows that more GPUs or CPU threads are needed.
+  - Use **GPU 1 only**, for compute and rendering. GPU 0 stays free for other work. Whether to add GPU 0 is decided after M1, before M5.
+  - Everything lives in `~/forceres-vla` on the server: `repo/` (checkout and `.venv`), `bin/` (uv) and `home/` (caches, models, assets). `scripts/server_env.sh` redirects `HOME` for project shells and sets the GPU. No admin rights and no system-wide installs.
+  - Code is copied from the laptop with rsync, so no GitHub remote is needed. Results are copied back after every run. The folder is deleted only when the project's GPU work is finished and the copies are checked.
+- **Consequences:**
+  - Replaces the Colab/Kaggle parts of D-015, D-016, D-018 and D-019. The rest of those decisions stands, including the `cu126` extra, which the server uses.
+  - The weekly quota no longer applies. The M5 estimate becomes wall-clock days on the server, bounded by its shared CPU, memory and disk.
+  - M0 acceptance changes from "laptop and Colab" to "laptop and server".

@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M0, in progress (laptop done; Colab run and CI remote pending) · **Last updated:** 2026-10-14
+**Current milestone:** M0, in progress (laptop and server done; CI remote pending) · **Last updated:** 2026-12-24
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -11,21 +11,21 @@ M0 → M1 (gate) → M2 → M3 → M4 → M5a drawer → M6a drawer ─┬→ M5
                                                           └→ M7 ROS2 + C++ (laptop) ──────────┘
 ```
 
-M7 runs on the laptop in parallel with Kaggle training (D-016).
+M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020).
 
 ## Status
 
 | ID | Milestone | Status | Runs on |
 | --- | --- | --- | --- |
-| M0 | Scaffold and environment | In progress | Laptop, Colab |
-| M1 | Baseline and feasibility (gate) | Not started | Colab, Kaggle |
+| M0 | Scaffold and environment | In progress | Laptop, server |
+| M1 | Baseline and feasibility (gate) | Not started | Server |
 | M2 | Sensor models | Not started | Laptop |
 | M3 | Fusion layer | Not started | Laptop |
-| M4 | Residual RL infrastructure | Not started | Colab, Kaggle |
-| M5a | Training: drawer | Not started | Kaggle |
-| M6a | Evaluation: drawer | Not started | Kaggle |
-| M5b/c | Training: plate, knob | Not started | Kaggle |
-| M6 | Full evaluation and analysis | Not started | Kaggle, laptop |
+| M4 | Residual RL infrastructure | Not started | Server |
+| M5a | Training: drawer | Not started | Server |
+| M6a | Evaluation: drawer | Not started | Server |
+| M5b/c | Training: plate, knob | Not started | Server |
+| M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | Not started | Laptop |
 | M8 | Write-up | Not started | Laptop |
 
@@ -33,7 +33,7 @@ M7 runs on the laptop in parallel with Kaggle training (D-016).
 
 ### M0 · Scaffold and environment
 - Run `git init`, create the repo skeleton from the brief, set up CI (lint plus an empty test), and pin every version.
-- Install LeRobot + LIBERO and get headless rendering working on Colab and the laptop.
+- Install LeRobot + LIBERO and get headless rendering working on the GPU server (D-020) and the laptop.
 - Create `results/gpu_hours.csv` for the GPU-hours log.
 - **Accept:** one LIBERO episode runs and saves a video on both machines; CI is green.
 
@@ -42,7 +42,7 @@ M7 runs on the laptop in parallel with Kaggle training (D-016).
 | Repo skeleton, `uv.lock`, pinned versions (D-018) | Done |
 | `results/gpu_hours.csv` created | Done |
 | Laptop: headless episode + video | **Pass.** EGL (Mesa), `libero_goal` task 0, 100 steps, 41.8 ms/step mean (p95 51.3 ms), 256×256 frames verified visually |
-| Colab: headless episode + video | Pending: run `notebooks/m0_smoke_colab.ipynb` on a T4 |
+| GPU server: headless episode + video | **Pass.** RTX A6000 (GPU 1, compute and rendering), same task and seed, 100 steps, 17.9 ms/step mean (p95 18.3 ms), video copied to the laptop and verified visually |
 | CI green | Deferred (D-019): no remote yet. CI steps replayed locally in a clean core-only env: ruff and 3 tests pass |
 
 ### M1 · Baseline and feasibility (gate)
@@ -57,7 +57,7 @@ Use **dev seeds** for all of it (D-007).
 - [ ] Choose N from {5, 10} and freeze it (D-003)
 - [ ] Set each task's force threshold to the p95 of E1's successful nominal peak force (D-013)
 - [ ] Measure the time per VLA call and per env step, and write the M5 GPU-hour estimate (replaces the rough one in D-015)
-- **Accept:** baseline table with CIs; headroom gate passed; estimate written. Stop and report if the estimate exceeds the quota.
+- **Accept:** baseline table with CIs; headroom gate passed; estimate written. Stop and report the estimate before M5, and decide then whether to add GPU 0 (D-020).
 
 ### M2 · Sensor models
 - Noise, bias drift, delay, dropout and occlusion at 20 Hz (D-002), all scaled by the global multiplier k.
@@ -94,9 +94,9 @@ Use **dev seeds** for all of it (D-007).
 - README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
 
 ## Open items
-- **M0:** run the Colab smoke notebook (user action).
 - **M0:** create the GitHub remote when ready, then confirm CI is green (D-019).
 
 ## Change log
 - 2026-10-14: Plan created from the brief and a design review (D-001 to D-017).
 - 2026-10-14: M0 started. Toolchain (D-018) and repo hosting (D-019) decided; laptop smoke test passes.
+- 2026-12-24: GPU work moved from Colab/Kaggle to the university A6000 server (D-020). Server smoke test passes.

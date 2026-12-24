@@ -24,4 +24,6 @@ ros2_ws/install/
 ros2_ws/log/
 
 # Local
+CODE_VERSION
+*.bak
 .env

@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from forceres.envs.headless import configure
+from forceres.version import code_version
 
 
 def parse_args() -> argparse.Namespace:
@@ -68,6 +69,7 @@ def main() -> None:
 
     summary = {
         "host": platform.node(),
+        "code_version": code_version(),
         "suite": args.suite,
         "task_id": args.task_id,
         "task": env.task,
