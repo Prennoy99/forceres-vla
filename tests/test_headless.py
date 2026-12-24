@@ -1,9 +1,17 @@
 import os
 
+import pytest
 import yaml
 
 import forceres
 from forceres.envs import headless
+
+
+@pytest.fixture(autouse=True)
+def restore_gl_settings(monkeypatch):
+    """configure() edits os.environ; registering both names here undoes that after each test."""
+    for name in ("MUJOCO_GL", "PYOPENGL_PLATFORM"):
+        monkeypatch.setenv(name, os.environ[name])
 
 
 def test_package_imports():

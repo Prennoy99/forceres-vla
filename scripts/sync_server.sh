@@ -19,8 +19,9 @@ push)
     rsync -rlptci --files-from="$list" ./ "$SERVER:$REMOTE/"
 
     # Record which code version the server now holds; "-dirty" means uncommitted changes.
-    version="$(git describe --always --dirty --abbrev=12)"
-    if [ -n "$(git ls-files --others --exclude-standard)" ]; then version="${version%-dirty}-dirty"; fi
+    # results/ is output, not code, so it does not count.
+    version="$(git rev-parse --short=12 HEAD)"
+    if [ -n "$(git status --porcelain -- . ':!results')" ]; then version="$version-dirty"; fi
     ssh "$SERVER" "printf '%s\n' '$version' > '$REMOTE/CODE_VERSION'"
     echo "pushed code version $version"
     ;;
