@@ -1,0 +1,2 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+drawer,drawer_fused_s2,300000,nominal,50,48,0.96,0.865,0.989,99.3,98,26.2,0.2536,10.17

@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5a. The three E2 runs on the drawer are done and pass the gate; E4, E3 and E6 wait for confirmation. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
+**Current milestone:** M5a. E2 (gate passed) and E4 are done on the drawer; E3 and E6 wait for confirmation. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -191,6 +191,21 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - **Runs do not repeat exactly.** The pre-M5 trial with the same seed and settings as seed 0 solved 48/50 at 100,000 steps, this run 34/50. Single 100,000-step trials, including the one behind D-033, are weak evidence.
 - **Memory:** the first two runs left only 15.9 GB free on the server. Workers kept the previous simulator in memory. After the fix, one worker levels off at about 2.1 GB instead of 2.7 GB, and seed 2's 50 tuning episodes come out identical in every logged value.
 
+**M5a, E4 on the drawer** (same setup; solved out of 50, episodes above 160 N in brackets):
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| VLA alone | 24 (5) | 23 (3) | 47 (4) | 47 (3) |
+| E4, seed 0 | 38 (20) | 36 (15) | 50 (19) | 50 (15) |
+| E4, seed 1 | 40 (11) | 41 (4) | 50 (5) | 50 (2) |
+| E4, seed 2 | 43 (2) | 45 (0) | 49 (2) | 48 (0) |
+
+- **Success:** 122/150 on the new perturbed episodes (Wilson 95% CI 0.74–0.87), against 23/50 (0.33–0.60) for the VLA alone and 150/150 for E2. No seed breaks any of the VLA's successes there. The final answer to H1 comes from the test seeds in M6.
+- **Stiffest drawers** (50 N and more, new episodes): 6, 11 and 15 of 18, the VLA alone 0.
+- **Force:** hard pushing is a difference between runs, not a property of E4. Median peak force on new perturbed episodes is 142, 123 and 103 N, against 111 N for the VLA alone. H4 will probably be inconclusive on the drawer, because the seeds disagree.
+- **Training is unsteady:** seed 2 solved only 22/50 perturbed tuning episodes at 200,000 steps, less than the VLA alone, and 43/50 at 300,000. The last policy is always the one that counts, so that no snapshot is picked by its result.
+- **Memory:** at least 43 GB stayed free on the server with two runs, against 16 GB before the fix.
+
 ### M6 · Evaluation and analysis
 - M6a: drawer only, as soon as M5a finishes. Then M6 covers all tasks.
 - Test seeds are used only here (D-007). E1 is re-run on test seeds. Statistics follow D-006. Run the E5 noise sweep, the force analysis (ground-truth substep peaks, D-002), figures and GIFs.
@@ -223,3 +238,4 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - 2026-12-25: D-032 accepted. M5 plan agreed; one more trial with a stronger force penalty first.
 - 2026-12-25: Stronger force penalty did not pass its criteria; 0.005 stays (D-033). M5a started with E2.
 - 2026-12-25: M5a E2 runs finished, gate passed. Worker memory fixed before the next runs.
+- 2026-12-25: M5a E4 runs finished on the drawer.
