@@ -39,6 +39,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-029 | Data | Training checkpoints stay on the server for now (amends D-008) | Accepted |
 | D-030 | Architecture | Residual training setup: shared VLA calls, stabilised SAC, drawer progress reward | Accepted |
 | D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Accepted |
+| D-032 | Architecture | Plate progress reward: distance to the goal square | Proposed |
 
 ---
 
@@ -351,3 +352,11 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Evidence:** The cause is E2's friction input, which was never 0 in training. Told 20 N or 35 N instead, the same policy solved 50/50 on the same normal drawers. E4 has no such input and solved 49/50.
 - **Decision:** 20% of training episodes use the original physics. Every trained policy is also evaluated on normal physics. Seeds 20000 to 20049 are used only for checks, never for choosing settings, because the dev seeds are now used for tuning.
 - **Consequences:** The M4 trials were trained without normal episodes. The change has unit tests but no training run yet.
+
+## D-032 · Plate progress reward: distance to the goal square
+2026-12-25 · Architecture · Proposed · extends D-030
+
+- **Context:** D-030 defines the progress reward for the drawer only. LIBERO counts the plate as done when its centre is inside a square of 8 cm in front of the stove.
+- **Decision:** Plate progress is 1 minus the horizontal distance to the edge of that square, divided by the distance at the start, and limited to 0 to 1. It is worth up to +1 in total, as for the drawer. Overshooting lowers it again, because pushing the plate too far is a common failure at low friction.
+- **Evidence:** The square matches the simulator's success label in 29 of 30 recorded episodes. The other is a success about 1 mm outside the edge. The first E2 trial with this reward solved 34/50 new perturbed episodes, against 25/50 for the VLA alone (PLAN.md, pre-M5 trials).
+- **Consequences:** Like the drawer's, it uses simulator truth, which only the reward sees. There is no plate run without it, so its own effect is not measured.

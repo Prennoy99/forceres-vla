@@ -1,0 +1,21 @@
+{
+  "code_version": "ce58b03c9720",
+  "command": {
+    "name": "plate_vla_dev_nominal",
+    "zero": true,
+    "tasks": [
+      "plate"
+    ],
+    "runs": [],
+    "at": null,
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 10000,
+    "envs": 16,
+    "spares": 2,
+    "out": "pre5"
+  },
+  "ranges": null,
+  "wall_clock_s": 87
+}

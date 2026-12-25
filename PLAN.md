@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** pre-M5 trials, not started. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-24
+**Current milestone:** pre-M5 trials done, waiting for the decision on M5. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -134,11 +134,30 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - Above 50 N of friction E4 solves 5/18 new episodes, the VLA alone 0/18.
 - **Speed:** 72 steps per second for each of two runs in parallel, so about 1.2 h per 300,000-step run and 14 to 15 h for 24 runs. Each run needs about 40 GB of the server's 125 GB of memory.
 
-**Before M5: short trials** (100,000 steps, seed 0, GPU 1, at most two at a time; agreed, not started)
-- [ ] Repeat E2 and E4 on the drawer with the 20% normal episodes (D-031). Evaluate perturbed and normal, on seeds 10000 to 10049 and 20000 to 20049, and compare with the table above. E2 should no longer fail on the normal drawer.
-- [ ] Write a progress measure for the plate (`task_progress` in `train/reward.py` returns 0 for it now), with a unit test. The recorded plate episodes in `outputs/rollouts/` show where successful pushes end.
-- [ ] First plate trial with E2. It shows whether a small correction can help there at all (D-024).
-- [ ] Review the results, then decide on M5: steps per run, one or two runs at a time (memory), and the start.
+**Before M5: short trials** (100,000 steps, seed 0, GPU 1, at most two at a time; done 2026-12-25)
+- [x] Repeat E2 and E4 on the drawer with the 20% normal episodes (D-031): E2 no longer fails on the normal drawer.
+- [x] Write a progress measure for the plate, with a unit test (D-032, proposed). Its goal square matches the success label in 29 of the 30 recorded plate episodes; the other is a success about 1 mm outside the edge.
+- [x] First plate trial with E2: a small correction does help there.
+- [ ] Decide on M5: steps per run, one or two runs at a time (memory), the drawer's force penalty, and the start.
+
+Last policy of one training run each, 50 episodes per cell, from `results/pre5/`. "M4" rows are the runs without normal episodes. "Tuning" and "new" episodes as in the M4 table:
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| Drawer, VLA alone | 24/50 | 23/50 | 47/50 | 47/50 |
+| Drawer, E4 (M4) | 36/50 | 32/50 | 49/50 | 50/50 |
+| Drawer, E4 | 32/50 | 32/50 | 50/50 | 50/50 |
+| Drawer, E2 (M4) | 46/50 | 42/50 | 23/50 | 33/50 |
+| Drawer, E2 | 48/50 | 48/50 | 50/50 | 50/50 |
+| Plate, VLA alone | 24/50 | 25/50 | 47/50 | 46/50 |
+| Plate, E2 | 43/50 | 34/50 | 49/50 | 48/50 |
+
+- **Against the VLA alone, new perturbed episodes** (exact sign test): drawer E2 fixes 25 and breaks 0 (p < 0.001), drawer E4 fixes 9 and breaks 0 (p = 0.004), plate E2 fixes 12 and breaks 3 (p = 0.04).
+- **Drawer E4 is about the same as in M4.** Above 50 N of friction it solves 3/18 new episodes, E2 16/18 and the VLA alone 0/18.
+- **Drawer E4 pushes harder.** Its median peak force on new perturbed episodes is 150 N, against 111 N for the VLA alone and 119 N for the M4 run. It exceeds the 160 N threshold in 18 of 50 episodes, the VLA alone in 3. The same holds on the normal drawer (22 against 3). This goes against H4. With one run each, the cause is not known.
+- **Plate E2** gains least on high-friction tables: above x1.2 friction it solves 7/21 new episodes, the VLA alone 1/21. The gap between tuning (43/50) and new (34/50) episodes is large.
+- **Training is unsteady.** On the drawer, success on perturbed training episodes fell to about 10% between 40,000 and 60,000 steps in both runs and then recovered. The plate run had no such dip.
+- **Speed:** 0.39 h for each of two runs in parallel, so about 1.2 h per 300,000-step run, as estimated.
 
 ### M5 · Training (task by task, D-016)
 - For each task: E2 → E4 → E3 → E6, 3 seeds each. After the E2 runs, apply the E2 gate on dev seeds.
@@ -173,3 +192,4 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - 2026-12-24: D-028 and D-029 accepted, M3 done. M4 started.
 - 2026-12-24: M4 finished. Training setup (D-030) and normal episodes in training (D-031) are proposed.
 - 2026-12-24: D-030 and D-031 accepted, M4 done. Short trials planned before M5.
+- 2026-12-25: Pre-M5 trials finished. The plate progress reward is proposed (D-032). M5 waits for a decision.

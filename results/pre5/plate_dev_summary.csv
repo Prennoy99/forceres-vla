@@ -1,0 +1,2 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+plate,pre5_plate_privileged,100000,perturbed,50,43,0.86,0.738,0.93,105.1,72,23.0,0.2206,9.82
