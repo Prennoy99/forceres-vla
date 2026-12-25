@@ -1,0 +1,53 @@
+{
+  "code_version": "142f84f269ab",
+  "command": {
+    "name": "drawer_e2_s01_new",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "drawer_privileged_s0",
+      "drawer_privileged_s1"
+    ],
+    "at": [
+      300000
+    ],
+    "nominal": false,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 20000,
+    "envs": 16,
+    "spares": 2,
+    "out": "m5"
+  },
+  "ranges": {
+    "drawer_damping": [
+      0.5,
+      4.0
+    ],
+    "drawer_friction_n": [
+      20.0,
+      60.0
+    ],
+    "plate_mass": [
+      0.5,
+      3.0
+    ],
+    "slide_friction": [
+      0.5,
+      2.0
+    ],
+    "knob_damping": [
+      1.0,
+      3.0
+    ],
+    "knob_offset_m": [
+      0.0,
+      0.02
+    ],
+    "knob_friction_nm": [
+      0.0,
+      0.0
+    ]
+  },
+  "wall_clock_s": 103
+}

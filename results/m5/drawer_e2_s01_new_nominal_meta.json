@@ -1,0 +1,24 @@
+{
+  "code_version": "142f84f269ab",
+  "command": {
+    "name": "drawer_e2_s01_new_nominal",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "drawer_privileged_s0",
+      "drawer_privileged_s1"
+    ],
+    "at": [
+      300000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 20000,
+    "envs": 16,
+    "spares": 2,
+    "out": "m5"
+  },
+  "ranges": null,
+  "wall_clock_s": 92
+}

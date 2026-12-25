@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5a, E2 on the drawer (three seeds). M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
+**Current milestone:** M5a. The three E2 runs on the drawer are done and pass the gate; E4, E3 and E6 wait for confirmation. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -175,6 +175,22 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - Order: M5a drawer → M5b plate → M5c knob.
 - **Accept (per task):** checkpoints on the server (D-029), training curves logged, GPU-hours recorded.
 
+**M5a, E2 on the drawer** (300,000 steps, last policy, 50 episodes per cell, from `results/m5/`):
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| VLA alone | 24/50 | 23/50 | 47/50 | 47/50 |
+| E2, seed 0 | 50/50 | 50/50 | 50/50 | 50/50 |
+| E2, seed 1 | 50/50 | 50/50 | 50/50 | 50/50 |
+| E2, seed 2 | 50/50 | 50/50 | 44/50 | 46/50 |
+
+- **E2 gate (D-016): pass.** On the perturbed tuning episodes every seed solves all 50 and breaks none of the VLA's successes.
+- **Learning:** 34, 48 and 43 of 50 perturbed tuning episodes at 100,000 steps, 50, 50 and 48 at 200,000, and 50 for all three at 300,000.
+- **Seed 2 is slightly worse on the normal drawer** than the VLA alone: it breaks 6 and 4 of its successes and fixes 3 and 3.
+- **Peak force** (median, new perturbed episodes): 100, 127 and 126 N, against 111 N for the VLA alone.
+- **Runs do not repeat exactly.** The pre-M5 trial with the same seed and settings as seed 0 solved 48/50 at 100,000 steps, this run 34/50. Single 100,000-step trials, including the one behind D-033, are weak evidence.
+- **Memory:** the first two runs left only 15.9 GB free on the server. Workers kept the previous simulator in memory. After the fix, one worker levels off at about 2.1 GB instead of 2.7 GB, and seed 2's 50 tuning episodes come out identical in every logged value.
+
 ### M6 · Evaluation and analysis
 - M6a: drawer only, as soon as M5a finishes. Then M6 covers all tasks.
 - Test seeds are used only here (D-007). E1 is re-run on test seeds. Statistics follow D-006. Run the E5 noise sweep, the force analysis (ground-truth substep peaks, D-002), figures and GIFs.
@@ -206,3 +222,4 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - 2026-12-25: Pre-M5 trials finished. The plate progress reward is proposed (D-032). M5 waits for a decision.
 - 2026-12-25: D-032 accepted. M5 plan agreed; one more trial with a stronger force penalty first.
 - 2026-12-25: Stronger force penalty did not pass its criteria; 0.005 stays (D-033). M5a started with E2.
+- 2026-12-25: M5a E2 runs finished, gate passed. Worker memory fixed before the next runs.
