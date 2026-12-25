@@ -1,0 +1,24 @@
+{
+  "code_version": "ce58b03c9720",
+  "command": {
+    "name": "penalty_new_nominal",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "pre5_drawer_fused_fp0.25_s0",
+      "pre5_drawer_fused_fp0.25_s1"
+    ],
+    "at": [
+      100000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 20000,
+    "envs": 16,
+    "spares": 2,
+    "out": "pre5"
+  },
+  "ranges": null,
+  "wall_clock_s": 114
+}

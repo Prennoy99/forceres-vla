@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** last pre-M5 trial (force penalty), then M5a. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
+**Current milestone:** M5a, E2 on the drawer (three seeds). M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -22,7 +22,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M2 | Sensor models | Done | Laptop |
 | M3 | Fusion layer | Done | Laptop |
 | M4 | Residual RL infrastructure | Done | Server |
-| M5a | Training: drawer | Not started | Server |
+| M5a | Training: drawer | In progress | Server |
 | M6a | Evaluation: drawer | Not started | Server |
 | M5b/c | Training: plate, knob | Not started | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
@@ -139,7 +139,7 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 - [x] Write a progress measure for the plate, with a unit test (D-032). Its goal square matches the success label in 29 of the 30 recorded plate episodes; the other is a success about 1 mm outside the edge.
 - [x] First plate trial with E2: a small correction does help there.
 - [x] Decide on M5: 300,000 steps per run, two runs at a time. M5a starts with the three E2 runs; look at their learning curves and the E2 gate before the rest.
-- [ ] Try a stronger force penalty with E4 on the drawer: 0.25 instead of 0.005, seeds 0 and 1, 100,000 steps. At 0.005 the penalty costs E4 less than 0.001 per episode, against about 1.95 for a success, so it has no effect. **Criteria, set before the runs:** on the tuning seeds, each run solves at least 32/50 perturbed episodes and exceeds 160 N in at most 10 of 50 (E4 now: 32/50 and 20; VLA alone: 24/50 and 5). If both pass, use it for every condition. If not, keep 0.005 and accept that H4 may not be supported.
+- [x] Try a stronger force penalty with E4 on the drawer: 0.25 instead of 0.005, seeds 0 and 1, 100,000 steps. At 0.005 the penalty costs E4 less than 0.001 per episode, against about 1.95 for a success, so it has no effect. **Criteria, set before the runs:** on the tuning seeds, each run solves at least 32/50 perturbed episodes and exceeds 160 N in at most 10 of 50 (E4 now: 32/50 and 20; VLA alone: 24/50 and 5). If both pass, use it for every condition. If not, keep 0.005 and accept that H4 may not be supported. **Result: not passed**, because seed 0 solves only 29/50. The penalty stays at 0.005 (D-033).
 
 Last policy of one training run each, 50 episodes per cell, from `results/pre5/`. "M4" rows are the runs without normal episodes. "Tuning" and "new" episodes as in the M4 table:
 
@@ -158,6 +158,16 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - **Drawer E4 pushes harder.** Its median peak force on new perturbed episodes is 150 N, against 111 N for the VLA alone and 119 N for the M4 run. It exceeds the 160 N threshold in 18 of 50 episodes, the VLA alone in 3. The same holds on the normal drawer (22 against 3). This goes against H4. With one run each, the cause is not known.
 - **Plate E2** gains least on high-friction tables: above x1.2 friction it solves 7/21 new episodes, the VLA alone 1/21. The gap between tuning (43/50) and new (34/50) episodes is large.
 - **Training is unsteady.** On the drawer, success on perturbed training episodes fell to about 10% between 40,000 and 60,000 steps in both runs and then recovered. The plate run had no such dip.
+- **Stronger force penalty (0.25), E4 on the drawer**, solved episodes, and episodes above 160 N in brackets:
+
+  | Run | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+  | --- | --- | --- | --- | --- |
+  | VLA alone | 24 (5) | 23 (3) | 47 (4) | 47 (3) |
+  | Penalty 0.005, seed 0 | 32 (20) | 32 (18) | 50 (19) | 50 (22) |
+  | Penalty 0.25, seed 0 | 29 (6) | 30 (6) | 50 (8) | 50 (3) |
+  | Penalty 0.25, seed 1 | 37 (10) | 35 (12) | 50 (13) | 50 (13) |
+
+  Both runs push less hard than the run with 0.005, but still harder than the VLA alone in the median (130 and 139 N against 111 N, new perturbed episodes). The three E4 runs differ by up to 8 of 50 episodes, so the loss of 3 at seed 0 may be chance.
 - **Speed:** 0.39 h for each of two runs in parallel, so about 1.2 h per 300,000-step run, as estimated.
 
 ### M5 · Training (task by task, D-016)
@@ -195,3 +205,4 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - 2026-12-24: D-030 and D-031 accepted, M4 done. Short trials planned before M5.
 - 2026-12-25: Pre-M5 trials finished. The plate progress reward is proposed (D-032). M5 waits for a decision.
 - 2026-12-25: D-032 accepted. M5 plan agreed; one more trial with a stronger force penalty first.
+- 2026-12-25: Stronger force penalty did not pass its criteria; 0.005 stays (D-033). M5a started with E2.

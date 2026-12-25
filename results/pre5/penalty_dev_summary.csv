@@ -1,0 +1,3 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+drawer,pre5_drawer_fused_fp0.25_s0,100000,perturbed,50,29,0.58,0.442,0.706,155.3,136,29.8,0.1988,7.48
+drawer,pre5_drawer_fused_fp0.25_s1,100000,perturbed,50,37,0.74,0.604,0.841,159.4,143,33.5,0.2061,7.38

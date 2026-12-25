@@ -40,6 +40,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-030 | Architecture | Residual training setup: shared VLA calls, stabilised SAC, drawer progress reward | Accepted |
 | D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Accepted |
 | D-032 | Architecture | Plate progress reward: distance to the goal square | Accepted |
+| D-033 | Architecture | M5 runs: 300,000 steps, two at a time; force penalty stays 0.005 | Accepted |
 
 ---
 
@@ -360,3 +361,11 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Decision:** Plate progress is 1 minus the horizontal distance to the edge of that square, divided by the distance at the start, and limited to 0 to 1. It is worth up to +1 in total, as for the drawer. Overshooting lowers it again, because pushing the plate too far is a common failure at low friction.
 - **Evidence:** The square matches the simulator's success label in 29 of 30 recorded episodes. The other is a success about 1 mm outside the edge. The first E2 trial with this reward solved 34/50 new perturbed episodes, against 25/50 for the VLA alone (PLAN.md, pre-M5 trials).
 - **Consequences:** Like the drawer's, it uses simulator truth, which only the reward sees. There is no plate run without it, so its own effect is not measured.
+
+## D-033 · M5 runs: 300,000 steps, two at a time; force penalty stays 0.005
+2026-12-25 · Architecture · Accepted
+
+- **Context:** In the pre-M5 trial, E4 exceeded 160 N on the drawer more often than the VLA alone. At 0.005 the force penalty costs less than 0.001 per episode, so it has no effect.
+- **Evidence:** A penalty of 0.25 was tried with two seeds. The criteria were set beforehand: each run solves at least 32/50 perturbed tuning episodes and exceeds 160 N in at most 10. Seed 0 reached 29/50 with 6 over, seed 1 37/50 with 10 over. One run missed the success criterion, so the trial did not pass.
+- **Decision:** The penalty stays at 0.005. M5 runs have 300,000 steps, two at a time on GPU 1. Each task starts with its three E2 runs, and the rest waits for the E2 gate (D-016).
+- **Consequences:** Nothing in training discourages hard pushing in practice, so H4 may not be supported. The stronger penalty did lower the force in both runs, and the miss is within the difference between runs, so this is a rule-based choice and not proof that 0.25 hurts. Changing it later means repeating the runs that used 0.005.

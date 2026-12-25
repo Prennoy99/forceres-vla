@@ -5,3 +5,4 @@ date,platform,gpu,milestone,run_id,config,seed,gpu_hours,notes
 2026-12-24,adserver,RTX A6000,M3,record,configs/perturbations.yaml,10000-10029,0.04,"60 episodes for the fusion layer, plus gravity calibration"
 2026-12-24,adserver,RTX A6000,M4,trials,configs/residual.yaml,0,2.80,"drawer trials, tuning runs and evaluations; estimated wall-clock"
 2026-12-25,adserver,RTX A6000,M5,pre-M5 trials,configs/residual.yaml,0,0.83,"drawer E2 and E4, plate E2, 100k steps each, and evaluations; wall-clock"
+2026-12-25,adserver,RTX A6000,M5,force penalty trial,reward.force_penalty=0.25,0-1,0.48,"drawer E4, two seeds, 100k steps each, and evaluations; wall-clock"
