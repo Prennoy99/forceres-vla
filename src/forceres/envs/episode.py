@@ -64,6 +64,7 @@ class SimulatedEpisode:
 
         spec = self.spec
         self.physics = episode_physics(spec, seed)
+        self.reader = None  # it refers to the old simulator, which can go now
         self.env.render = True
         obs, _ = self.env.reset(seed=seed, perturbation=self.physics)
         self.reader = CleanSignalReader(self.env)

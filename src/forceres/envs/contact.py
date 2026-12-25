@@ -38,7 +38,7 @@ class ContactForceRecorder:
         self.gripper = np.array([n.startswith("gripper0") for n in names])
         self.robot = self.gripper | np.array([n.startswith("robot0") for n in names])
         self.substeps: list[float] = []
-        original = sim.step
+        self.sim, original = sim, sim.step
 
         def step(*args, **kwargs):
             original(*args, **kwargs)
@@ -47,6 +47,13 @@ class ContactForceRecorder:
             )
 
         sim.step = step
+
+    def release(self) -> None:
+        """Unhook. The hook refers to the simulator it sits on, so without this the old simulator
+        stays in memory after a reset until Python's garbage collector happens to find it."""
+        if self.sim is not None:
+            del self.sim.step  # the class's own method is visible again
+        self.sim = self.model = self.data = None
 
     def drain(self) -> np.ndarray:
         """Forces since the last call, one per substep."""

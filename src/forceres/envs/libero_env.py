@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ctypes
+import gc
+
 from forceres.envs.headless import configure
 
 configure()  # must run before LIBERO is imported (D-018)
@@ -37,6 +40,9 @@ class PerturbedLiberoEnv(LiberoEnv):
     def reset(self, seed=None, perturbation: Perturbation | None = None, layout: int | None = None):
         if layout is not None:
             self.init_state_id = layout
+        if self.contact is not None:
+            self.contact.release()
+            self.contact = None
         # Change the physics before the scene settles, so skip the parent's settling steps.
         settle, self.num_steps_wait = self.num_steps_wait, 0
         try:
@@ -53,6 +59,7 @@ class PerturbedLiberoEnv(LiberoEnv):
         self.contact.drain()
         self._t = 0
         self._make_rendering_optional()
+        _return_freed_memory()
         return self._format_raw_obs(raw), info
 
     def step(self, action):
@@ -82,3 +89,10 @@ class PerturbedLiberoEnv(LiberoEnv):
 
         read.__modality__, read.optional = sensor.__modality__, True
         return read
+
+
+def _return_freed_memory() -> None:
+    """Every reset builds a new simulator of several hundred MB. The C library keeps the memory of
+    the old one for itself, which adds up over the 40 workers of two training runs."""
+    gc.collect()
+    ctypes.CDLL(None).malloc_trim(0)
