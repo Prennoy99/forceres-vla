@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** pre-M5 trials done, waiting for the decision on M5. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
+**Current milestone:** last pre-M5 trial (force penalty), then M5a. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -136,9 +136,10 @@ Tuned on dev episodes 10000–10009, scored on 10010–10029 with the settings f
 
 **Before M5: short trials** (100,000 steps, seed 0, GPU 1, at most two at a time; done 2026-12-25)
 - [x] Repeat E2 and E4 on the drawer with the 20% normal episodes (D-031): E2 no longer fails on the normal drawer.
-- [x] Write a progress measure for the plate, with a unit test (D-032, proposed). Its goal square matches the success label in 29 of the 30 recorded plate episodes; the other is a success about 1 mm outside the edge.
+- [x] Write a progress measure for the plate, with a unit test (D-032). Its goal square matches the success label in 29 of the 30 recorded plate episodes; the other is a success about 1 mm outside the edge.
 - [x] First plate trial with E2: a small correction does help there.
-- [ ] Decide on M5: steps per run, one or two runs at a time (memory), the drawer's force penalty, and the start.
+- [x] Decide on M5: 300,000 steps per run, two runs at a time. M5a starts with the three E2 runs; look at their learning curves and the E2 gate before the rest.
+- [ ] Try a stronger force penalty with E4 on the drawer: 0.25 instead of 0.005, seeds 0 and 1, 100,000 steps. At 0.005 the penalty costs E4 less than 0.001 per episode, against about 1.95 for a success, so it has no effect. **Criteria, set before the runs:** on the tuning seeds, each run solves at least 32/50 perturbed episodes and exceeds 160 N in at most 10 of 50 (E4 now: 32/50 and 20; VLA alone: 24/50 and 5). If both pass, use it for every condition. If not, keep 0.005 and accept that H4 may not be supported.
 
 Last policy of one training run each, 50 episodes per cell, from `results/pre5/`. "M4" rows are the runs without normal episodes. "Tuning" and "new" episodes as in the M4 table:
 
@@ -193,3 +194,4 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - 2026-12-24: M4 finished. Training setup (D-030) and normal episodes in training (D-031) are proposed.
 - 2026-12-24: D-030 and D-031 accepted, M4 done. Short trials planned before M5.
 - 2026-12-25: Pre-M5 trials finished. The plate progress reward is proposed (D-032). M5 waits for a decision.
+- 2026-12-25: D-032 accepted. M5 plan agreed; one more trial with a stronger force penalty first.

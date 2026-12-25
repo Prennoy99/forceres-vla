@@ -39,7 +39,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-029 | Data | Training checkpoints stay on the server for now (amends D-008) | Accepted |
 | D-030 | Architecture | Residual training setup: shared VLA calls, stabilised SAC, drawer progress reward | Accepted |
 | D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Accepted |
-| D-032 | Architecture | Plate progress reward: distance to the goal square | Proposed |
+| D-032 | Architecture | Plate progress reward: distance to the goal square | Accepted |
 
 ---
 
@@ -354,7 +354,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** The M4 trials were trained without normal episodes. The change has unit tests but no training run yet.
 
 ## D-032 · Plate progress reward: distance to the goal square
-2026-12-25 · Architecture · Proposed · extends D-030
+2026-12-25 · Architecture · Accepted · extends D-030
 
 - **Context:** D-030 defines the progress reward for the drawer only. LIBERO counts the plate as done when its centre is inside a square of 8 cm in front of the stove.
 - **Decision:** Plate progress is 1 minus the horizontal distance to the edge of that square, divided by the distance at the start, and limited to 0 to 1. It is worth up to +1 in total, as for the drawer. Overshooting lowers it again, because pushing the plate too far is a common failure at low friction.
