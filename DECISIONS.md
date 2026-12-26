@@ -41,6 +41,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Accepted |
 | D-032 | Architecture | Plate progress reward: distance to the goal square | Accepted |
 | D-033 | Architecture | M5 runs: 300,000 steps, two at a time; force penalty stays 0.005 | Accepted |
+| D-034 | Data | Test seeds 30000–30149, one block of 50 per training seed | Proposed |
 
 ---
 
@@ -369,3 +370,14 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Evidence:** A penalty of 0.25 was tried with two seeds. The criteria were set beforehand: each run solves at least 32/50 perturbed tuning episodes and exceeds 160 N in at most 10. Seed 0 reached 29/50 with 6 over, seed 1 37/50 with 10 over. One run missed the success criterion, so the trial did not pass.
 - **Decision:** The penalty stays at 0.005. M5 runs have 300,000 steps, two at a time on GPU 1. Each task starts with its three E2 runs, and the rest waits for the E2 gate (D-016).
 - **Consequences:** Nothing in training discourages hard pushing in practice, so H4 may not be supported. The stronger penalty did lower the force in both runs, and the miss is within the difference between runs, so this is a rule-based choice and not proof that 0.25 hurts. Changing it later means repeating the runs that used 0.005.
+
+## D-034 · Test seeds 30000–30149, one block of 50 per training seed
+2026-12-26 · Data · Proposed · completes D-007 and D-022
+
+- **Context:** D-007 asks for 3 × 50 test seeds and D-022 for the 50 official layouts, each used once per trained policy. Neither fixes the numbers.
+- **Decision:**
+  - A policy trained with seed s is tested on seeds 30000 + 50 s to 30049 + 50 s. Within a block, the n-th seed uses the n-th official layout.
+  - Conditions with the same training seed therefore meet identical episodes. The three blocks share the layouts, but each has its own perturbations and noise.
+  - The VLA alone meets all 150 episodes, as D-006 asks.
+  - Only the last policy is tested. Test seeds without official layouts, or official layouts with other seeds, raise an error.
+- **Consequences:** The 150 episodes cover 50 layouts, not 150. The first 10 layouts were seen once under normal physics when the checkpoint was chosen (D-021).

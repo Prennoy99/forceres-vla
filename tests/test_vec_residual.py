@@ -202,3 +202,25 @@ def test_evaluation_refuses_mislabelled_physics():
             check_physics(rows, nominal)
     with pytest.raises(TypeError):  # optional settings only by name
         EpisodeSpec("drawer", "fused", None, 1.0)
+
+
+def test_test_seeds_and_official_layouts_only_go_together():
+    from forceres.envs.episode import EpisodeSpec, official_layout
+    from forceres.scripts.baseline import DEV_SEED_START
+    from forceres.scripts.evaluate import first_test_seed
+
+    test = EpisodeSpec("drawer", "fused", None, official_layouts=True)
+    other = EpisodeSpec("drawer", "fused", None)
+    blocks = [[first_test_seed(s) + i for i in range(50)] for s in range(3)]
+    assert sorted(sum(blocks, [])) == list(range(30_000, 30_150))
+    for block in blocks:  # every policy meets each official layout once
+        assert [official_layout(test, seed) for seed in block] == list(range(50))
+    for seed in (30_000, 30_149):
+        with pytest.raises(ValueError):
+            official_layout(other, seed)
+    for seed in (DEV_SEED_START, 20_000, 29_999, 30_150, 1_000_000):
+        assert official_layout(other, seed) is None
+        with pytest.raises(ValueError):
+            official_layout(test, seed)
+    with pytest.raises(ValueError):
+        first_test_seed(3)

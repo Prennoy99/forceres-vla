@@ -46,3 +46,26 @@ def test_every_condition_runs_in_the_simulator(make_episode, condition):
     for packet in (episode.reset(8), *(episode.step(ACTION, False) for _ in range(5))):
         assert packet.sensed.shape == (sensed_size(condition),)
         assert np.isfinite(packet.sensed).all() and np.abs(packet.sensed).max() < 300
+
+
+def test_official_layouts_are_used_and_keep_the_perturbation():
+    from forceres.envs.episode import EpisodeSpec, SimulatedEpisode
+
+    episode = SimulatedEpisode(EpisodeSpec("drawer", "fused", RANGES, official_layouts=True))
+    try:
+        starts = []
+        for seed in (30_003, 30_053, 30_004):  # layouts 3, 3 and 4, all used once for D-021
+            episode.reset(seed)
+            sim = episode.env._env.env.sim
+            official = np.asarray(episode.env._init_states[(seed - 30_000) % 50])
+            qpos = official[1 : 1 + sim.model.nq]  # the first entry is the time
+            np.testing.assert_allclose(sim.data.qpos, qpos, atol=0.03)  # settled, not resampled
+            drawer = sim.model._model.joint("wooden_cabinet_1_middle_level").dofadr[0]
+            friction = sim.model._model.dof_frictionloss[drawer]
+            assert friction >= episode.physics.drawer_friction_n >= 20.0
+            starts.append((sim.data.qpos.copy(), episode.physics.drawer_friction_n))
+        assert starts[0][1] != starts[1][1]  # same layout, its own perturbation
+        same = np.abs(starts[0][0] - starts[1][0]).max()
+        assert same < 0.1 * np.abs(starts[0][0] - starts[2][0]).max()
+    finally:
+        episode.close()

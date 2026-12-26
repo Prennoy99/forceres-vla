@@ -12,6 +12,9 @@ import numpy as np
 from forceres.envs.perturbations import Perturbation, sample
 from forceres.train.reward import task_progress
 
+TEST_SEED_START = 30_000  # test seeds run to 30149: 50 per training seed (D-034)
+N_LAYOUTS = 50  # LIBERO's fixed layouts per task
+
 
 @dataclass
 class Packet:
@@ -43,6 +46,15 @@ def episode_physics(spec: EpisodeSpec, seed: int) -> Perturbation:
     return Perturbation() if nominal or not spec.ranges else sample(spec.task, spec.ranges, seed)
 
 
+def official_layout(spec: EpisodeSpec, seed: int) -> int | None:
+    """Which of the 50 official layouts a test seed uses, or None to generate one from the seed.
+    Test seeds and official layouts only go together, so neither can slip into other runs."""
+    is_test = TEST_SEED_START <= seed < TEST_SEED_START + 3 * N_LAYOUTS
+    if is_test != spec.official_layouts:
+        raise ValueError(f"seed {seed} does not go with official_layouts={spec.official_layouts}")
+    return (seed - TEST_SEED_START) % N_LAYOUTS if is_test else None
+
+
 class SimulatedEpisode:
     """`reset(seed)` and `step(action, render)`. The seed fixes layout, physics and sensor noise."""
 
@@ -50,10 +62,8 @@ class SimulatedEpisode:
         from forceres.envs.libero_env import PerturbedLiberoEnv
         from forceres.fusion.layer import load_calibration, load_config
 
-        if spec.official_layouts:
-            raise NotImplementedError("test layouts are wired up in M6")
         self.spec = spec
-        self.env = PerturbedLiberoEnv(spec.task)
+        self.env = PerturbedLiberoEnv(spec.task, spec.official_layouts)
         self.fusion_cfg, self.calibration = load_config(), load_calibration()
 
     def reset(self, seed: int) -> Packet:
@@ -63,10 +73,11 @@ class SimulatedEpisode:
         from forceres.sensors.models import SensorSuite
 
         spec = self.spec
+        layout = official_layout(spec, seed)
         self.physics = episode_physics(spec, seed)
         self.reader = None  # it refers to the old simulator, which can go now
         self.env.render = True
-        obs, _ = self.env.reset(seed=seed, perturbation=self.physics)
+        obs, _ = self.env.reset(seed=seed, perturbation=self.physics, layout=layout)
         self.reader = CleanSignalReader(self.env)
         camera, clean = self.reader.camera(), self.reader.read()
         self.sensors = SensorSuite(camera, spec.noise_scale)
