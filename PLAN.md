@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5a. E2 (gate passed) and E4 are done on the drawer; E3 and E6 wait for confirmation. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-25
+**Current milestone:** M5a. E2 (gate passed) and E4 are done on the drawer; E3 and E6 are running. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-26
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
 
@@ -206,6 +206,12 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - **Training is unsteady:** seed 2 solved only 22/50 perturbed tuning episodes at 200,000 steps, less than the VLA alone, and 43/50 at 300,000. The last policy is always the one that counts, so that no snapshot is picked by its result.
 - **Memory:** at least 43 GB stayed free on the server with two runs, against 16 GB before the fix.
 
+**M5a, E3 and E6 on the drawer: how they will be judged** (agreed 2026-12-26, before the runs)
+- Same settings as E2 and E4: seeds 0 to 2, 300,000 steps, force penalty 0.005. The last policy stays the main result.
+- **Second measure:** success on the perturbed tuning episodes, averaged over the snapshots at 250,000, 275,000 and 300,000 steps, for E3, E4 and E6. It shows whether a difference depends on the last snapshot. It does not replace the main result and is not used to pick a snapshot.
+- **What counts as a difference:** D-006. With E4 at 122/150 on the new perturbed episodes, E3 or E6 has to solve 101/150 or fewer, with all three seeds pointing the same way. A smaller gap is inconclusive.
+- E3 against E4 tests the whole fusion layer, including the object position (D-005), not noise filtering alone. H3 also needs the plate.
+
 ### M6 · Evaluation and analysis
 - M6a: drawer only, as soon as M5a finishes. Then M6 covers all tasks.
 - Test seeds are used only here (D-007). E1 is re-run on test seeds. Statistics follow D-006. Run the E5 noise sweep, the force analysis (ground-truth substep peaks, D-002), figures and GIFs.
@@ -239,3 +245,4 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 - 2026-12-25: Stronger force penalty did not pass its criteria; 0.005 stays (D-033). M5a started with E2.
 - 2026-12-25: M5a E2 runs finished, gate passed. Worker memory fixed before the next runs.
 - 2026-12-25: M5a E4 runs finished on the drawer.
+- 2026-12-26: E3 and E6 agreed and started on the drawer, with a second measure over three snapshots.
