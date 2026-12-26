@@ -57,11 +57,15 @@ def test_official_layouts_are_used_and_keep_the_perturbation():
         for seed in (30_003, 30_053, 30_004):  # layouts 3, 3 and 4, all used once for D-021
             episode.reset(seed)
             sim = episode.env._env.env.sim
-            official = np.asarray(episode.env._init_states[(seed - 30_000) % 50])
-            qpos = official[1 : 1 + sim.model.nq]  # the first entry is the time
-            np.testing.assert_allclose(sim.data.qpos, qpos, atol=0.03)  # settled, not resampled
-            drawer = sim.model._model.joint("wooden_cabinet_1_middle_level").dofadr[0]
-            friction = sim.model._model.dof_frictionloss[drawer]
+            model = sim.model._model
+            free = [int(model.jnt_qposadr[j]) for j in range(model.njnt) if model.jnt_type[j] == 0]
+            flat = [a + k for a in free for k in (0, 1)]  # x and y: the objects drop onto the table
+            # The first entry of a saved state is the time.
+            layouts = np.asarray(episode.env._init_states)[:, 1 : 1 + model.nq][:, flat]
+            distance = np.abs(layouts - sim.data.qpos[flat]).max(axis=1)
+            assert distance.argmin() == (seed - 30_000) % 50 and distance.min() < 0.01
+            drawer = model.joint("wooden_cabinet_1_middle_level").dofadr[0]
+            friction = model.dof_frictionloss[drawer]
             assert friction >= episode.physics.drawer_friction_n >= 20.0
             starts.append((sim.data.qpos.copy(), episode.physics.drawer_friction_n))
         assert starts[0][1] != starts[1][1]  # same layout, its own perturbation

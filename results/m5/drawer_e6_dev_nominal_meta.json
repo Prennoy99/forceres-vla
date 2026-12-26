@@ -1,0 +1,25 @@
+{
+  "code_version": "55a1b0a4f0a8",
+  "command": {
+    "name": "drawer_e6_dev_nominal",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "drawer_fused_no_force_s0",
+      "drawer_fused_no_force_s1",
+      "drawer_fused_no_force_s2"
+    ],
+    "at": [
+      300000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": 50,
+    "first_seed": 10000,
+    "envs": 16,
+    "spares": 2,
+    "out": "m5"
+  },
+  "ranges": null,
+  "wall_clock_s": 156
+}
