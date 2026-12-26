@@ -41,7 +41,8 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-031 | Data | 20% normal episodes in training; check seeds 20000–20049 | Accepted |
 | D-032 | Architecture | Plate progress reward: distance to the goal square | Accepted |
 | D-033 | Architecture | M5 runs: 300,000 steps, two at a time; force penalty stays 0.005 | Accepted |
-| D-034 | Data | Test seeds 30000–30149, one block of 50 per training seed | Proposed |
+| D-034 | Data | Test seeds 30000–30149, one block of 50 per training seed | Accepted |
+| D-035 | Data | Rules for the noise part of H2 and for H4 | Accepted |
 
 ---
 
@@ -372,7 +373,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** Nothing in training discourages hard pushing in practice, so H4 may not be supported. The stronger penalty did lower the force in both runs, and the miss is within the difference between runs, so this is a rule-based choice and not proof that 0.25 hurts. Changing it later means repeating the runs that used 0.005.
 
 ## D-034 · Test seeds 30000–30149, one block of 50 per training seed
-2026-12-26 · Data · Proposed · completes D-007 and D-022
+2026-12-26 · Data · Accepted · completes D-007 and D-022
 
 - **Context:** D-007 asks for 3 × 50 test seeds and D-022 for the 50 official layouts, each used once per trained policy. Neither fixes the numbers.
 - **Decision:**
@@ -381,3 +382,14 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - The VLA alone meets all 150 episodes, as D-006 asks.
   - Only the last policy is tested. Test seeds without official layouts, or official layouts with other seeds, raise an error.
 - **Consequences:** The 150 episodes cover 50 layouts, not 150. The first 10 layouts were seen once under normal physics when the checkpoint was chosen (D-021).
+
+## D-035 · Rules for the noise part of H2 and for H4
+2026-12-26 · Data · Accepted · extends D-006
+
+- **Context:** D-006 compares success rates. It does not say when the gap between E4 and E3 "widens with noise" (H2) or when the residual "reduces peak contact force" (H4). The rules were fixed before any test episode was run.
+- **Decision:**
+  - **H2, noise part:** supported only if E4's lead over E3 is larger at k = 4 than at k = 1 for all three seeds, and the 95% intervals of E4 and E3 at k = 4 do not overlap.
+  - **H4:** supported only if E4 exceeds the task's force threshold (160 N on the drawer, D-025) in fewer perturbed test episodes than the VLA alone for all three seeds, each on the same 50 episodes, and the 95% intervals of the two shares do not overlap.
+  - Anything else is inconclusive, as in D-006.
+  - Results are also reported without the first 10 official layouts, which were seen when the checkpoint was chosen (D-021). This is a check, not the main result.
+- **Consequences:** Median peak forces are still reported, but do not decide H4.
