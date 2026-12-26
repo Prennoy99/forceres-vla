@@ -9,3 +9,4 @@ date,platform,gpu,milestone,run_id,config,seed,gpu_hours,notes
 2026-12-25,adserver,RTX A6000,M5,M5a drawer E2,configs/residual.yaml,0-2,2.51,"three seeds, 300k steps each, and evaluations; wall-clock"
 2026-12-25,adserver,RTX A6000,M5,M5a drawer E4,configs/residual.yaml,0-2,2.52,"three seeds, 300k steps each, and evaluations; wall-clock"
 2026-12-26,adserver,RTX A6000,M5,M5a drawer E3 and E6,configs/residual.yaml,0-2,4.35,"six runs, 300k steps each, and evaluations; wall-clock"
+2026-12-26,adserver,RTX A6000,M6,M6a drawer,configs/residual.yaml,30000-30149,0.58,"final evaluation, 12 policies and the VLA alone, and the noise sweep; wall-clock"

@@ -1,0 +1,4 @@
+task,policy,trained_steps,physics,first_seed,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+drawer,vla,0,nominal,30000,50,49,0.98,0.895,0.996,129.3,123,21.2,0.0,8.32
+drawer,vla,0,nominal,30050,50,50,1.0,0.929,1.0,128.3,130,21.9,0.0,8.57
+drawer,vla,0,nominal,30100,50,49,0.98,0.895,0.996,127.0,125,22.8,0.0,8.3

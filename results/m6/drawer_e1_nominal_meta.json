@@ -1,0 +1,22 @@
+{
+  "code_version": "ddf83dd4fd10",
+  "command": {
+    "name": "drawer_e1_nominal",
+    "zero": true,
+    "tasks": [
+      "drawer"
+    ],
+    "runs": [],
+    "at": null,
+    "nominal": true,
+    "noise": 1.0,
+    "episodes": null,
+    "first_seed": null,
+    "test": true,
+    "envs": 16,
+    "spares": 2,
+    "out": "m6"
+  },
+  "ranges": null,
+  "wall_clock_s": 185
+}
