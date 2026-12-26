@@ -31,6 +31,7 @@ forceres-record = "forceres.scripts.record:main"
 forceres-calibrate-ft = "forceres.scripts.calibrate_ft:main"
 forceres-train = "forceres.scripts.train:main"
 forceres-evaluate = "forceres.scripts.evaluate:main"
+forceres-report = "forceres.scripts.report:main"
 forceres-score-fusion = "forceres.scripts.score_fusion:main"
 
 [dependency-groups]
