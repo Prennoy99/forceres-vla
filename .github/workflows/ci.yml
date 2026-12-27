@@ -14,7 +14,16 @@ jobs:
         with:
           enable-cache: true
       # No simulator: the maths and training tests are CPU-only.
-      - run: uv sync --frozen --group dev --extra cpu --extra rl
+      - run: uv sync --frozen --group dev --extra cpu --extra rl --extra deploy
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync pytest -m "not sim"
+
+  ros2:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ros.sh image
+      - run: scripts/ros.sh build
+      # C++ against Python on recorded episodes, first as a library, then as a running node.
+      - run: scripts/ros.sh test
