@@ -13,10 +13,10 @@ def gripper_contact_force(model, data, gripper: np.ndarray, robot: np.ndarray) -
 
     `gripper` and `robot` are boolean masks over geoms. Forces between the fingers cancel out.
     """
-    import mujoco
-
     if data.ncon == 0:
         return 0.0
+    import mujoco
+
     pairs = data.contact.geom
     on_gripper = gripper[pairs]
     relevant = np.flatnonzero(on_gripper.any(axis=1) & ~robot[pairs].all(axis=1))

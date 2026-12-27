@@ -291,7 +291,7 @@ name = "contourpy"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/5a/a55177dd22553a277388e8a1b3220e92de91bacb28356cdc73caa240121d/contourpy-1.4.0.tar.gz", hash = "sha256:20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1", size = 13323726, upload-time = "2026-09-11T19:05:05.808Z" }
 wheels = [
@@ -602,6 +602,7 @@ name = "forceres-vla"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "pyyaml" },
     { name = "scipy" },
@@ -636,6 +637,7 @@ dev = [
 requires-dist = [
     { name = "imageio", extras = ["ffmpeg"], marker = "extra == 'sim'", specifier = ">=2.34" },
     { name = "lerobot", extras = ["libero", "smolvla"], marker = "extra == 'sim'", specifier = "==0.6.1" },
+    { name = "matplotlib", specifier = ">=3.10" },
     { name = "numpy", specifier = ">=2.0,<2.3" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", specifier = ">=1.14" },
@@ -1175,15 +1177,15 @@ name = "matplotlib"
 version = "3.11.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "contourpy", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "cycler", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "fonttools", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "kiwisolver", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "numpy", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "packaging", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "pillow", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "pyparsing", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
-    { name = "python-dateutil", marker = "(sys_platform != 'darwin' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-12-forceres-vla-cu126') or (sys_platform == 'darwin' and extra != 'extra-12-forceres-vla-cpu') or (sys_platform == 'win32' and extra == 'extra-12-forceres-vla-cpu' and extra == 'extra-12-forceres-vla-cu126')" },
+    { name = "contourpy" },
+    { name = "cycler" },
+    { name = "fonttools" },
+    { name = "kiwisolver" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "pillow" },
+    { name = "pyparsing" },
+    { name = "python-dateutil" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e7/c8/9aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d/matplotlib-3.11.2.tar.gz", hash = "sha256:cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4", size = 32660610, upload-time = "2026-09-11T19:05:31.214Z" }
 wheels = [
