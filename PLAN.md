@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate) is next. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-27
+**Current milestone:** M5b (plate) is next. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -17,7 +17,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 
 | ID | Milestone | Status | Runs on |
 | --- | --- | --- | --- |
-| M0 | Scaffold and environment | In progress | Laptop, server |
+| M0 | Scaffold and environment | Done | Laptop, server |
 | M1 | Baseline and feasibility (gate) | Done | Server |
 | M2 | Sensor models | Done | Laptop |
 | M3 | Fusion layer | Done | Laptop |
@@ -43,7 +43,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | `results/gpu_hours.csv` created | Done |
 | Laptop: headless episode + video | **Pass.** EGL (Mesa), `libero_goal` task 0, 100 steps, 41.8 ms/step mean (p95 51.3 ms), 256×256 frames verified visually |
 | GPU server: headless episode + video | **Pass.** RTX A6000 (GPU 1, compute and rendering), same task and seed, 100 steps, 17.9 ms/step mean (p95 18.3 ms), video copied to the laptop and verified visually |
-| CI green | Deferred (D-019): no remote yet. CI steps replayed locally in a clean core-only env: ruff and 3 tests pass |
+| CI green | **Pass** (2026-12-27, first push, `3c372a6`): ruff and 109 CPU tests |
 
 ### M1 · Baseline and feasibility (gate)
 Use **dev seeds** for all of it (D-007).
@@ -312,7 +312,7 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
 
 ## Open items
-- **M0:** create the GitHub remote when ready, then confirm CI is green (D-019, D-037).
+- None.
 
 ## Change log
 - 2026-10-14: Plan created from the brief and a design review (D-001 to D-017).
@@ -338,3 +338,4 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - 2026-12-27: Follow-up on the fusion settings at higher noise agreed (D-036), on tuning episodes only.
 - 2026-12-27: Noise follow-up done: better fusion settings improve the tracking but not E4's success (D-036).
 - 2026-12-27: README written. A fresh clone showed two faults that would have failed CI: a test needed the simulator without being marked, and matplotlib was not declared. Both fixed.
+- 2026-12-27: Repo pushed to GitHub, public, MIT licence (D-037). CI is green, M0 done.
