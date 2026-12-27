@@ -45,7 +45,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-035 | Data | Rules for the noise part of H2 and for H4 | Accepted |
 | D-036 | Architecture | Follow-up: does fusion that knows the noise level restore E4? | Accepted |
 | D-037 | Process | The GitHub repo is public now; MIT licence | Accepted |
-| D-038 | Deployment | M7: build and measure on the laptop, closed-loop check on the server | Proposed |
+| D-038 | Deployment | M7: build and measure on the laptop, closed-loop check on the server (amends D-011) | Accepted |
 
 ---
 
@@ -421,10 +421,10 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** Unfinished work is visible, so the README status has to stay current. CI runs on every push. The Hugging Face names in D-019 stand.
 
 ## D-038 · M7: build and measure on the laptop, closed-loop check on the server
-2026-12-27 · Deployment · Proposed · would amend D-011
+2026-12-27 · Deployment · Accepted · amends D-011
 
 - **Context:** D-011 runs the closed-loop check on the laptop. One simulator needs about 2.5 GB there and ran it out of memory on 2026-12-24; the VLA comes on top. The laptop has about 2 GB of RAM and 13 GB of disk free. The server has rootless Podman and the same Ubuntu 24.04 and Python 3.12 as the ROS 2 Jazzy image. Whether the image runs there with the GPU is not tested yet.
-- **Proposal:**
+- **Decision:**
   - The laptop builds the C++ node in Docker (`ros:jazzy-ros-base`, 306 MB download) and runs the parity tests and the latency benchmark. Neither needs the simulator or the VLA.
   - The closed-loop check runs on GPU 1 of the server in the same image, after the plate runs. Image storage stays inside `~/forceres-vla`.
   - It uses the drawer E4 policy with training seed 0 and its 50 test episodes. The pass rule of D-011 stands. The number of episodes with the same outcome as in Python is reported too, because the interval for 50 episodes is wide.
