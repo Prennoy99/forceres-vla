@@ -19,6 +19,8 @@ sim = [
 ]
 # Residual policy training and evaluation.
 rl = ["stable-baselines3==2.9.2"]
+# ONNX export of the residual policy for the C++ node.
+deploy = ["onnx>=1.17", "onnxruntime>=1.20"]
 # Exactly one torch flavour: `cpu` on the laptop and CI, `cu126` on Colab/Kaggle (T4, sm_75).
 cpu = ["torch==2.11.0", "torchvision==0.26.0"]
 cu126 = ["torch==2.11.0", "torchvision==0.26.0"]
@@ -34,6 +36,8 @@ forceres-train = "forceres.scripts.train:main"
 forceres-evaluate = "forceres.scripts.evaluate:main"
 forceres-report = "forceres.scripts.report:main"
 forceres-score-fusion = "forceres.scripts.score_fusion:main"
+forceres-export-deploy = "forceres.scripts.export_deploy:main"
+forceres-latency = "forceres.scripts.latency:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.9"]
