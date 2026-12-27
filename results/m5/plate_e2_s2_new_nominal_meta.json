@@ -1,0 +1,26 @@
+{
+  "code_version": "0a1a77927edd",
+  "command": {
+    "name": "plate_e2_s2_new_nominal",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "plate_privileged_s2"
+    ],
+    "at": [
+      300000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "match_noise": false,
+    "cap_std": false,
+    "episodes": null,
+    "first_seed": 20000,
+    "test": false,
+    "envs": 16,
+    "spares": 2,
+    "out": "m5"
+  },
+  "ranges": null,
+  "wall_clock_s": 50
+}

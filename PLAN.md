@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate) is running, starting with the three E2 runs. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
+**Current milestone:** M5b (plate): the three E2 runs passed the gate; E4, E3 and E6 are next. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -24,7 +24,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M4 | Residual RL infrastructure | Done | Server |
 | M5a | Training: drawer | Done | Server |
 | M6a | Evaluation: drawer | Done | Server |
-| M5b/c | Training: plate, knob | In progress (plate E2) | Server |
+| M5b/c | Training: plate, knob | In progress (plate E2 done) | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | Not started | Laptop |
 | M8 | Write-up | Not started | Laptop |
@@ -291,10 +291,25 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - [ ] M5b, starting with the three plate E2 runs and the E2 gate.
 
 **M5b, plate** (agreed 2026-12-27, before the runs):
-- [ ] E2, seeds 0, 1 and 2, 300,000 steps each, two at a time, with the same evaluations as the drawer.
-- [ ] E2 gate (D-016) against the VLA alone: 24/50 perturbed tuning and 25/50 new perturbed episodes. If E2 does not beat it, the other nine plate runs are skipped.
-- [ ] Stop and report before E4, E3 and E6.
+- [x] E2, seeds 0, 1 and 2, 300,000 steps each, two at a time, with the same evaluations as the drawer.
+- [x] E2 gate (D-016), **pass**, against the VLA alone: 24/50 perturbed tuning and 25/50 new perturbed episodes. If E2 does not beat it, the other nine plate runs are skipped.
+- [x] Stop and report before E4, E3 and E6.
 - [x] Meanwhile: write the M7 plan and check whether ROS 2 fits on the laptop's disk (it does). Nothing is built before the plan is agreed.
+
+E2 on the plate, solved of 50 (last policy, from `results/m5/`; VLA alone from `results/pre5/`):
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| VLA alone | 24 | 25 | 47 | 46 |
+| E2, seed 0 | 49 | 47 | 50 | 50 |
+| E2, seed 1 | 48 | 46 | 47 | 47 |
+| E2, seed 2 | 45 | 43 | 48 | 47 |
+
+- **New perturbed episodes:** 136 of 150 (95% interval 85–94%), VLA alone 25 of 50 (37–63%). Each seed fixes 20 to 24 of the VLA's failures and breaks 2 or 3 successes.
+- **High friction** (above x1.2, new episodes): 20, 20 and 15 of 21, VLA alone 1 of 21. The pre-M5 trial solved 7.
+- **Learning:** 39, 39 and 40 of 50 perturbed tuning episodes at 100,000 steps, 49, 43 and 43 at 200,000, and 49, 48 and 45 at 300,000.
+- **Force:** the median peak falls from 97 N to 54–58 N (new perturbed episodes), but the share above the 122 N threshold does not: 12 of 150 against 3 of 50. H4 is decided by that share (D-035).
+- **Memory:** at least 43 GB stayed free.
 
 Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
 
@@ -354,3 +369,4 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - 2026-12-27: README written. A fresh clone showed two faults that would have failed CI: a test needed the simulator without being marked, and matplotlib was not declared. Both fixed.
 - 2026-12-27: Repo pushed to GitHub, public, MIT licence (D-037). CI is green, M0 done.
 - 2026-12-27: M5b agreed and started with the three plate E2 runs.
+- 2026-12-27: Plate E2 runs finished, gate passed.
