@@ -1,8 +1,8 @@
 # Plan
 
-**Current milestone:** M5a. All 12 drawer runs (E2, E3, E4, E6) are done; M6a is done; the next step waits for confirmation. M4 is done. M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-26
+**Current milestone:** M5b (plate) is next. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). M0 is done except for CI, which needs the GitHub remote · **Last updated:** 2026-12-27
 
-Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Update this file at the end of every milestone, before asking for confirmation.
+Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
 ## Execution order
 
@@ -23,7 +23,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M3 | Fusion layer | Done | Laptop |
 | M4 | Residual RL infrastructure | Done | Server |
 | M5a | Training: drawer | Done | Server |
-| M6a | Evaluation: drawer | Done, awaiting confirmation | Server |
+| M6a | Evaluation: drawer | Done | Server |
 | M5b/c | Training: plate, knob | Not started | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | Not started | Laptop |
@@ -276,18 +276,32 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - **H1:** the perturbations cost the VLA 70 episodes (148 to 78). E4 recovers 49 of them. It fixes 50 of the VLA's failures and breaks 1 of its successes.
 - **H2 at normal noise is a close call:** the intervals miss each other by less than one point (0.780 against 0.774). Without the seen layouts they overlap (100/120 against 85/120). On the check episodes of M5a the same comparison was inconclusive.
 - **H2 with more noise fails clearly:** at k = 4, E3 solves 88 episodes that E4 does not, and E4 solves 2 that E3 does not. At k = 2 and 4, E4 is worse than the VLA alone.
-- **Why E4 breaks down:** the fusion layer assumes the k = 1 noise (`camera_std`, contact thresholds). Replaying the 30 recorded dev episodes with more noise:
+- **A suspected cause:** the fusion layer assumes the k = 1 noise (`camera_std`, contact thresholds). Replaying the 30 recorded dev episodes with more noise:
 
   | Fusion settings | Position error, k = 1 / 2 / 4 | Contact reported in free space, k = 1 / 2 / 4 |
   | --- | --- | --- |
   | As used | 7 / 22 / 83 mm | 4 / 22 / 93% |
   | Scaled with k | 7 / 15 / 32 mm | 4 / 2 / 1% |
 
-  Whether scaled settings also restore E4's success is not tested. E3 has no such settings, and noise hardly affects it; how much it uses the camera and force readings at all is not known.
+  Scaled settings do not restore E4's success (follow-up below), so this is not the whole cause. E3 has no such settings, and noise hardly affects it; how much it uses the camera and force readings at all is not known.
 - **Stiffest drawers** (50 N and more, of 39): E1 0, E6 15, E3 17, E4 22, E2 39.
 
 **Follow-up on the noise result** (D-036, agreed 2026-12-27, before the runs): E4 on the perturbed tuning episodes at k = 2 and 4, as used (A), with fusion settings scaled with k (B), and with the reported uncertainty also capped at its training range (C). E3 for comparison. It does not change the verdicts above.
-- [ ] Run it and report. Then M5b, starting with the three plate E2 runs and the E2 gate, whatever the result.
+- [x] Run it and report. **Neither B nor C passes the rule.**
+- [ ] M5b, starting with the three plate E2 runs and the E2 gate.
+
+Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
+
+| Version | k = 2 | k = 4 | Tracking error, k = 2 / 4 | Above 160 N, k = 2 / 4 |
+| --- | --- | --- | --- | --- |
+| E4, A: as used | 66 (22, 27, 17) | 15 (7, 8, 0) | 23 / 58 mm | 38 / 43 |
+| E4, B: scaled settings | 65 (30, 23, 12) | 22 (3, 19, 0) | 15 / 25 mm | 72 / 68 |
+| E4, C: scaled, uncertainty capped | 77 (35, 30, 12) | 21 (8, 13, 0) | 15 / 25 mm | 62 / 54 |
+| E3 | 108 (31, 40, 37) | 108 (27, 40, 41) | not used by the policy | 43 / 37 |
+
+- The object estimate gets much better, success does not. At k = 2, C helps seeds 0 and 1 (22 to 35, 27 to 30) and hurts seed 2 (17 to 12). Both versions push hard more often than A.
+- The remaining cause is not known. The policies were trained at k = 1 only; training with varying noise would be the next test, but needs new runs.
+- The estimate of k from the sensor readings is not built, because it only made sense if B or C worked.
 
 ### M7 · ROS2 + C++ deployment
 - Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
@@ -320,5 +334,7 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - 2026-12-26: E3 and E6 agreed and started on the drawer, with a second measure over three snapshots.
 - 2026-12-26: M5a finished. E3 and E6 are not clearly separated from E4 on the drawer.
 - 2026-12-26: D-034 and D-035 accepted; M6a started on the test seeds.
-- 2026-12-26: M6a done. H1 supported on the drawer, H2 only at normal noise and narrowly. E4 fails when the noise grows, because the fusion settings assume k = 1.
+- 2026-12-26: M6a done. H1 supported on the drawer, H2 only at normal noise and narrowly. E4 fails when the noise grows.
 - 2026-12-27: Follow-up on the fusion settings at higher noise agreed (D-036), on tuning episodes only.
+- 2026-12-27: Noise follow-up done: better fusion settings improve the tracking but not E4's success (D-036).
+- 2026-12-27: README written. A fresh clone showed two faults that would have failed CI: a test needed the simulator without being marked, and matplotlib was not declared. Both fixed.

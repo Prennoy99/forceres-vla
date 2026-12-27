@@ -218,7 +218,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Decision:**
   - The repo is local-only for now. No GitHub remote yet, so the M0 "CI is green" check is deferred until one is added. Until then the CI steps are replayed locally in a clean core-only environment.
   - Once the repo is pushed it stays private until M8, then becomes public for the write-up.
-  - Names: GitHub `Prennoy99/forceres-vla`. Hugging Face: `forceres-ckpt` (private) and `forceres-vla` (public), created when first needed, under the user's HF account.
+  - Names: GitHub `Prennoy99/forceres-vla`. Hugging Face: `forceres-ckpt` (private) and `forceres-vla` (public), created when first needed, under my Hugging Face account.
 - **Consequences:** Colab gets the code from a `git archive` tarball until the remote exists. The notebook also accepts a clone URL with a `GH_TOKEN` secret.
 
 ## D-020 · University A6000 server replaces Colab and Kaggle; GPU 1 only
@@ -409,3 +409,4 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - At k = 1, B is identical to A, so training is not affected.
   - B and C are told the true k. That is a diagnosis, not a deployable fix. If one works, the next step is to estimate k from the sensor readings; on the recorded episodes, the first second gives about 1.9 for k = 2 and 3.5 to 3.9 for k = 4 (medians).
   - If neither works, it is reported as a limitation.
+- **Outcome (2026-12-27):** neither works. At k = 2, A solves 66 of 150, B 65 and C 77, against 108 for E3. Seed 2 gets worse with both. The fusion settings are therefore not the whole reason for the collapse, although B cuts the position error at k = 4 from 58 to 25 mm. Reported as a limitation; numbers in PLAN.md.
