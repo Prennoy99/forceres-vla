@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate) is next. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
+**Current milestone:** M5b (plate) is running, starting with the three E2 runs. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -24,7 +24,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M4 | Residual RL infrastructure | Done | Server |
 | M5a | Training: drawer | Done | Server |
 | M6a | Evaluation: drawer | Done | Server |
-| M5b/c | Training: plate, knob | Not started | Server |
+| M5b/c | Training: plate, knob | In progress (plate E2) | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | Not started | Laptop |
 | M8 | Write-up | Not started | Laptop |
@@ -290,6 +290,12 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - [x] Run it and report. **Neither B nor C passes the rule.**
 - [ ] M5b, starting with the three plate E2 runs and the E2 gate.
 
+**M5b, plate** (agreed 2026-12-27, before the runs):
+- [ ] E2, seeds 0, 1 and 2, 300,000 steps each, two at a time, with the same evaluations as the drawer.
+- [ ] E2 gate (D-016) against the VLA alone: 24/50 perturbed tuning and 25/50 new perturbed episodes. If E2 does not beat it, the other nine plate runs are skipped.
+- [ ] Stop and report before E4, E3 and E6.
+- [ ] Meanwhile: write the M7 plan and check whether ROS 2 fits on the laptop's disk. Nothing is built before the plan is agreed.
+
 Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
 
 | Version | k = 2 | k = 4 | Tracking error, k = 2 / 4 | Above 160 N, k = 2 / 4 |
@@ -339,3 +345,4 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - 2026-12-27: Noise follow-up done: better fusion settings improve the tracking but not E4's success (D-036).
 - 2026-12-27: README written. A fresh clone showed two faults that would have failed CI: a test needed the simulator without being marked, and matplotlib was not declared. Both fixed.
 - 2026-12-27: Repo pushed to GitHub, public, MIT licence (D-037). CI is green, M0 done.
+- 2026-12-27: M5b agreed and started with the three plate E2 runs.
