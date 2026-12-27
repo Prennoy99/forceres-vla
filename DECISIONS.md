@@ -46,6 +46,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-036 | Architecture | Follow-up: does fusion that knows the noise level restore E4? | Accepted |
 | D-037 | Process | The GitHub repo is public now; MIT licence | Accepted |
 | D-038 | Deployment | M7: build and measure on the laptop, closed-loop check on the server (amends D-011) | Accepted |
+| D-039 | Deployment | ROS message conventions for the lockstep | Proposed |
 
 ---
 
@@ -429,3 +430,15 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - The closed-loop check runs on GPU 1 of the server in the same image, after the plate runs. Image storage stays inside `~/forceres-vla`.
   - It uses the drawer E4 policy with training seed 0 and its 50 test episodes. The pass rule of D-011 stands. The number of episodes with the same outcome as in Python is reported too, because the interval for 50 episodes is wide.
 - **Consequences:** The latency numbers come from the laptop CPU, as the brief asks. If Podman does not work, the fallback is the laptop, overnight, with nothing else open.
+
+## D-039 · ROS message conventions for the lockstep
+2026-12-27 · Deployment · Proposed · extends D-009
+
+- **Context:** The C++ node has to know when a control step is complete, and which readings are new. The brief's topics leave both open.
+- **Proposal:**
+  - Every step, the bridge sends `/joint_states`, `/ft_sensor/raw`, `/object_observation` and `/vla_action` once. The node answers when it has all four, and the bridge waits for the answer.
+  - Stamps are measurement times. If a force reading is lost, the last one is sent again with its old stamp, so a reading is new exactly when its stamp is newer. If the first reading of an episode is lost, the held value is stamped one step earlier than usual.
+  - `episode_step` 0 resets the node. Simulated time never goes back between episodes.
+  - `/residual_action` holds the correction before scaling, and the time the node needed. Scaling and clipping stay in the bridge, where the Python environment already does them.
+  - The C++ code supports only the settings that E4 uses (first-order filter, velocity contact update). It stops with an error for anything else.
+- **Consequences:** A real robot would need a timer instead of the lockstep. That is outside this project. The test data includes the drawer E4 policy of seed 0 (326 KB), so it becomes public with the next push.

@@ -329,13 +329,35 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
 - Parity tests per D-010; closed-loop check per D-011; latency benchmark (p50/p95/p99).
 - Steps (agreed 2026-12-27, D-038):
-  - [ ] Docker image and empty workspace build; check the disk before and after.
-  - [ ] Export the E4 policy to ONNX with normalisation inside; compare it with the NumPy policy.
-  - [ ] Write reference logs from Python: sensor readings, fusion states, observations and residuals of recorded drawer episodes.
-  - [ ] C++ force pipeline, EKF and observation, each with its parity test before the next one starts.
-  - [ ] `residual_controller` node, messages and the chained parity test; C++ build and tests in CI.
-  - [ ] Latency benchmark on the laptop.
+  - [x] Docker image and empty workspace build. Image 1.4 GB; about 11 GB of disk stay free.
+  - [x] Export the E4 policy to ONNX with normalisation inside; compare it with the NumPy policy.
+  - [x] Write reference logs from Python: sensor readings, fusion states, observations and residuals of recorded drawer episodes.
+  - [x] C++ force pipeline, EKF and observation, with a parity test per stage. All stages were written before the first test run, not one after the other as planned.
+  - [x] `residual_controller` node, messages (D-039, proposed) and the chained parity test. The CI job is written but runs only after the next push.
+  - [x] Latency benchmark on the laptop.
   - [ ] `sim_bridge` and the closed-loop check on the server, after the plate runs.
+
+**M7 results so far** (drawer E4, seed 0, laptop i5-8350U):
+
+| Check | Result | Limit (D-010, brief) |
+| --- | --- | --- |
+| Parity tests, 4 logs: drawer, plate, one at 4x noise with resets and lost readings | **Pass**, 17 tests | 1e-6 fusion, 1e-4 policy |
+| All 30 recorded drawer episodes and the noisy one, through the running node | **Pass**, largest correction difference 1.1e-6 | 1e-4 |
+| Contact flag | Identical at every step | Identical |
+| Compute time per step, p99, at 20 Hz | **0.41 ms** | 2 ms |
+
+The tests were checked with wrong settings: a gripper mass off by 0.002% makes 4 of 16 fail.
+
+| Latency at 20 Hz, 1,000 steps | p50 | p95 | p99 |
+| --- | --- | --- | --- |
+| C++, fusion and policy | 0.28 ms | 0.36 ms | 0.41 ms |
+| C++, policy only | 0.24 ms | 0.32 ms | 0.36 ms |
+| Python, fusion and policy | 1.95 ms | 3.05 ms | 3.58 ms |
+| Python, policy only | 0.28 ms | 0.41 ms | 0.49 ms |
+| ROS round trip, with a Python client | 2.44 ms | 3.20 ms | 3.84 ms |
+
+Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably because the CPU does not slow down between steps. The 20 Hz numbers are the realistic ones. Data: `results/m7/`.
+
 - **Accept:** parity within tolerance; closed-loop success inside that seed's Python E4 CI; latency table reported.
 
 ### M8 · Write-up
@@ -372,3 +394,4 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - 2026-12-27: M5b agreed and started with the three plate E2 runs.
 - 2026-12-27: Plate E2 runs finished, gate passed.
 - 2026-12-27: D-038 accepted. The nine other plate runs and M7 started.
+- 2026-12-27: M7: C++ node matches Python on all recorded drawer episodes; p99 0.41 ms per step. The closed-loop check is left. Message conventions proposed (D-039).
