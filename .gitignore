@@ -12,6 +12,7 @@ runs/
 wandb/
 *.mp4
 *.gif
+!docs/media/*.gif
 *.hdf5
 *.h5
 *.ckpt

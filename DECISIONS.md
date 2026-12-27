@@ -44,6 +44,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-034 | Data | Test seeds 30000–30149, one block of 50 per training seed | Accepted |
 | D-035 | Data | Rules for the noise part of H2 and for H4 | Accepted |
 | D-036 | Architecture | Follow-up: does fusion that knows the noise level restore E4? | Accepted |
+| D-037 | Process | The GitHub repo is public now; MIT licence | Accepted |
 
 ---
 
@@ -410,3 +411,10 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - B and C are told the true k. That is a diagnosis, not a deployable fix. If one works, the next step is to estimate k from the sensor readings; on the recorded episodes, the first second gives about 1.9 for k = 2 and 3.5 to 3.9 for k = 4 (medians).
   - If neither works, it is reported as a limitation.
 - **Outcome (2026-12-27):** neither works. At k = 2, A solves 66 of 150, B 65 and C 77, against 108 for E3. Seed 2 gets worse with both. The fusion settings are therefore not the whole reason for the collapse, although B cuts the position error at k = 4 from 58 to 25 mm. Reported as a limitation; numbers in PLAN.md.
+
+## D-037 · The GitHub repo is public now; MIT licence
+2026-12-27 · Process · Accepted · supersedes the "private until M8" part of D-019
+
+- **Context:** D-019 kept the GitHub repo private until the write-up. The drawer results are complete, and the README says what is finished and what is not.
+- **Decision:** `Prennoy99/forceres-vla` is public from the first push. The code is under the MIT licence.
+- **Consequences:** Unfinished work is visible, so the README status has to stay current. CI runs on every push. The Hugging Face names in D-019 stand.

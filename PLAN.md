@@ -312,7 +312,7 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 - README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
 
 ## Open items
-- **M0:** create the GitHub remote when ready, then confirm CI is green (D-019).
+- **M0:** create the GitHub remote when ready, then confirm CI is green (D-019, D-037).
 
 ## Change log
 - 2026-10-14: Plan created from the brief and a design review (D-001 to D-017).
