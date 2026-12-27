@@ -18,6 +18,7 @@ wandb/
 *.ckpt
 *.pt
 *.onnx
+!ros2_ws/src/forceres_controller/test/data/policy.onnx
 
 # ROS2 / C++
 ros2_ws/build/
