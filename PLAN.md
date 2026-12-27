@@ -294,7 +294,7 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - [ ] E2, seeds 0, 1 and 2, 300,000 steps each, two at a time, with the same evaluations as the drawer.
 - [ ] E2 gate (D-016) against the VLA alone: 24/50 perturbed tuning and 25/50 new perturbed episodes. If E2 does not beat it, the other nine plate runs are skipped.
 - [ ] Stop and report before E4, E3 and E6.
-- [ ] Meanwhile: write the M7 plan and check whether ROS 2 fits on the laptop's disk. Nothing is built before the plan is agreed.
+- [x] Meanwhile: write the M7 plan and check whether ROS 2 fits on the laptop's disk (it does). Nothing is built before the plan is agreed.
 
 Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
 
@@ -312,6 +312,14 @@ Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_fo
 ### M7 · ROS2 + C++ deployment
 - Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
 - Parity tests per D-010; closed-loop check per D-011; latency benchmark (p50/p95/p99).
+- Proposed steps (2026-12-27, waiting for agreement; D-038):
+  - [ ] Docker image and empty workspace build; check the disk before and after.
+  - [ ] Export the E4 policy to ONNX with normalisation inside; compare it with the NumPy policy.
+  - [ ] Write reference logs from Python: sensor readings, fusion states, observations and residuals of recorded drawer episodes.
+  - [ ] C++ force pipeline, EKF and observation, each with its parity test before the next one starts.
+  - [ ] `residual_controller` node, messages and the chained parity test; C++ build and tests in CI.
+  - [ ] Latency benchmark on the laptop.
+  - [ ] `sim_bridge` and the closed-loop check on the server, after the plate runs.
 - **Accept:** parity within tolerance; closed-loop success inside that seed's Python E4 CI; latency table reported.
 
 ### M8 · Write-up
