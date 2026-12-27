@@ -43,6 +43,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-033 | Architecture | M5 runs: 300,000 steps, two at a time; force penalty stays 0.005 | Accepted |
 | D-034 | Data | Test seeds 30000–30149, one block of 50 per training seed | Accepted |
 | D-035 | Data | Rules for the noise part of H2 and for H4 | Accepted |
+| D-036 | Architecture | Follow-up: does fusion that knows the noise level restore E4? | Accepted |
 
 ---
 
@@ -393,3 +394,18 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - Anything else is inconclusive, as in D-006.
   - Results are also reported without the first 10 official layouts, which were seen when the checkpoint was chosen (D-021). This is a check, not the main result.
 - **Consequences:** Median peak forces are still reported, but do not decide H4.
+
+## D-036 · Follow-up: does fusion that knows the noise level restore E4?
+2026-12-27 · Architecture · Accepted · follows M6a
+
+- **Context:** In M6a, E4 collapses at k = 2 and 4. The fusion settings (`camera_std`, contact thresholds) assume k = 1. On the recorded dev episodes, settings scaled with k remove the false contacts and more than halve the position error at k = 4. They also raise the uncertainty that the policy sees further beyond its training range (outside it 95% of the time at k = 4, against 68% as used).
+- **Decision:** test the three trained drawer E4 policies on the perturbed tuning episodes (10000–10049) at k = 2 and 4, in three versions. E3 runs on the same episodes for comparison. Nothing is retrained.
+  - A: as used.
+  - B: fusion settings scaled with k (`--match-noise`).
+  - C: B, and the reported uncertainty capped at the 99.9% quantile of E4's training data (`--match-noise --cap-std`).
+- **Rule, fixed before the runs:** B or C works if, at k = 2, E4 solves more episodes than A for all three seeds, and at least as many as E3 in total. The k = 4 results are reported but do not decide.
+- **Consequences:**
+  - The M6a verdicts stay as they are. This is an exploratory follow-up, prompted by test results, and no test episode is used.
+  - At k = 1, B is identical to A, so training is not affected.
+  - B and C are told the true k. That is a diagnosis, not a deployable fix. If one works, the next step is to estimate k from the sensor readings; on the recorded episodes, the first second gives about 1.9 for k = 2 and 3.5 to 3.9 for k = 4 (medians).
+  - If neither works, it is reported as a limitation.

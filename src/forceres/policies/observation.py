@@ -95,10 +95,17 @@ def _proprioception(grip, rotation, gripper, joints, joint_velocities) -> list:
 class SensedObservation:
     """Builds the sensed part of the observation. Create one per episode."""
 
-    def __init__(self, condition: str, calibration: GravityCalibration | None = None) -> None:
+    def __init__(
+        self,
+        condition: str,
+        calibration: GravityCalibration | None = None,
+        object_std_cap: np.ndarray | None = None,
+    ) -> None:
+        """object_std_cap: upper limit for the reported uncertainty (D-036), None for no limit."""
         if condition not in CONDITIONS:
             raise ValueError(f"unknown condition {condition!r}, expected one of {list(CONDITIONS)}")
         self.condition, self.calibration = condition, calibration
+        self.object_std_cap = np.inf if object_std_cap is None else np.asarray(object_std_cap)
         self.camera, self.camera_stamp = np.zeros(3), None
         self.previous: CleanSignals | None = None
         self.contact_steps = 0
@@ -138,7 +145,8 @@ class SensedObservation:
         if self.condition == "fused":
             duration = min(s.contact_steps, MAX_CONTACT_STEPS) / MAX_CONTACT_STEPS
             parts += [s.wrench, [float(s.contact)], [duration]]
-        return [*parts, s.position - s.grip, s.velocity, np.sqrt(s.variance)]
+        std = np.minimum(np.sqrt(s.variance), self.object_std_cap)
+        return [*parts, s.position - s.grip, s.velocity, std]
 
     def _from_truth(self, truth: Truth) -> list:
         now, before = truth.clean, self.previous or truth.clean

@@ -38,6 +38,8 @@ class EpisodeSpec:
     nominal_share: float = 0.0  # share of episodes with the original physics, for training
     noise_scale: float = 1.0  # k in the sensor models
     official_layouts: bool = False  # the 50 test layouts, M6 only (D-022)
+    match_noise: bool = False  # tell the fusion layer the noise level (D-036)
+    cap_object_std: bool = False  # keep the reported uncertainty in the training range (D-036)
 
 
 def episode_physics(spec: EpisodeSpec, seed: int) -> Perturbation:
@@ -60,11 +62,14 @@ class SimulatedEpisode:
 
     def __init__(self, spec: EpisodeSpec) -> None:
         from forceres.envs.libero_env import PerturbedLiberoEnv
-        from forceres.fusion.layer import load_calibration, load_config
+        from forceres.fusion.layer import load_calibration, load_config, match_noise
 
         self.spec = spec
         self.env = PerturbedLiberoEnv(spec.task, spec.official_layouts)
         self.fusion_cfg, self.calibration = load_config(), load_calibration()
+        self.object_std_cap = self.fusion_cfg["object_std_cap"] if spec.cap_object_std else None
+        if spec.match_noise:
+            self.fusion_cfg = match_noise(self.fusion_cfg, spec.noise_scale)
 
     def reset(self, seed: int) -> Packet:
         from forceres.envs.signals import CleanSignalReader
@@ -88,7 +93,7 @@ class SimulatedEpisode:
             self.calibration,
             use_force=spec.condition != "fused_no_force",
         )
-        self.builder = SensedObservation(spec.condition, self.calibration)
+        self.builder = SensedObservation(spec.condition, self.calibration, self.object_std_cap)
         self.squared_error, self.steps, self.start = 0.0, 0, clean.target
         return Packet(
             self._sense(self.sensors.reset(seed, clean), clean, 0.0),

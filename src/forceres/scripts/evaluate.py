@@ -84,6 +84,8 @@ def main() -> None:
     p.add_argument("--at", nargs="+", type=int, help="snapshots nearest to these steps")
     p.add_argument("--nominal", action="store_true", help="original physics")
     p.add_argument("--noise", type=float, default=1.0, help="sensor noise multiplier k")
+    p.add_argument("--match-noise", action="store_true", help="tell the fusion layer k (D-036)")
+    p.add_argument("--cap-std", action="store_true", help="limit the reported uncertainty (D-036)")
     p.add_argument("--episodes", type=int, help="default: 50")
     p.add_argument("--first-seed", type=int, help=f"default: {DEV_SEED_START}; 20000: check seeds")
     p.add_argument("--test", action="store_true", help="M6 only: test seeds, official layouts")
@@ -93,6 +95,8 @@ def main() -> None:
     args = p.parse_args()
     if args.test and (args.at or args.episodes or args.first_seed is not None):
         p.error("--test fixes the snapshot, the seeds and the number of episodes")
+    if args.test and (args.match_noise or args.cap_std):
+        p.error("the D-036 options are a follow-up on dev seeds, not part of the final test")
     episodes = args.episodes or 50
     dev_seed = DEV_SEED_START if args.first_seed is None else args.first_seed
 
@@ -138,6 +142,8 @@ def main() -> None:
                     physics,
                     noise_scale=args.noise,
                     official_layouts=args.test,
+                    match_noise=args.match_noise,
+                    cap_object_std=args.cap_std,
                 )
                 pools = {
                     (task, condition): [ProcessWorker(spec) for _ in range(args.envs + args.spares)]

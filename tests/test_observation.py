@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from forceres.fusion.layer import FusionLayer, load_calibration
+from forceres.fusion.layer import FusionLayer, load_calibration, load_config
 from forceres.policies.observation import (
     CONDITIONS,
     SensedObservation,
@@ -131,3 +131,23 @@ def test_privileged_push_has_the_environments_sign():
     obs = SensedObservation("privileged", c).build(None, None, Truth(signals, 10.0, np.zeros(2)))
     np.testing.assert_allclose(obs[24:27], push, atol=1e-5)
     assert obs[30] == 1.0
+
+
+def test_capping_the_uncertainty_changes_nothing_else():
+    cap = np.array(load_config()["object_std_cap"])
+    suite, fusion = SensorSuite(CAMERA, k=4.0), FusionLayer("drawer", CAMERA)
+    free = SensedObservation("fused", load_calibration())
+    capped = SensedObservation("fused", load_calibration(), cap)
+    start = [name for name, _, _ in layout("fused")].index("object_std")
+    at = sum(size for _, size, _ in layout("fused")[:start])
+    exceeded = False
+    for step in range(60):
+        frame = suite.reset(0, clean()) if step == 0 else suite.step(clean())
+        state = fusion.step(frame)
+        a, b = free.build(frame, state), capped.build(frame, state)
+        exceeded |= bool((a[at : at + 6] > cap).any())
+        np.testing.assert_allclose(b[at : at + 6], np.minimum(a[at : at + 6], cap), rtol=1e-6)
+        np.testing.assert_array_equal(
+            np.delete(a, range(at, at + 6)), np.delete(b, range(at, at + 6))
+        )
+    assert exceeded

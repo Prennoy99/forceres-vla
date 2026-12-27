@@ -10,6 +10,10 @@ force_torque:
 
 camera_std: [2.0, 2.0, 0.01]   # px, px, m: the k = 1 sensor model
 
+# Follow-up only (D-036): upper limit for the position and velocity uncertainty the policy sees.
+# 99.9% quantile of what the three drawer E4 policies saw in training (m, m/s).
+object_std_cap: [0.0101, 0.0116, 0.0072, 0.0103, 0.0209, 0.0102]
+
 # Object tracker, one entry per task (D-004, D-028). Base frame, SI units.
 # Initial positions come from the centre of each object's placement region in the scene file.
 # contact_update "velocity": while the hand touches something within max_distance of the estimate,

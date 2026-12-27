@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from forceres.fusion.ft_pipeline import GravityCalibration, gravity_wrench
-from forceres.fusion.layer import FusionLayer
+from forceres.fusion.layer import FusionLayer, load_config, match_noise
 from forceres.sensors.kinematics import PinholeCamera, forward_kinematics
 from forceres.sensors.models import DT, SensorFrame
 
@@ -116,3 +116,18 @@ def test_layer_input_has_no_ground_truth():
         "step", "wrench", "wrench_stamp", "wrench_fresh", "joints", "joint_velocities",
         "gripper", "camera", "camera_stamp",
     }  # fmt: skip
+
+
+def test_matching_the_noise_changes_only_the_noise_settings():
+    cfg = load_config()
+    assert match_noise(cfg, 1.0) == cfg
+    matched = match_noise(cfg, 4.0)
+    assert matched["camera_std"] == [8.0, 8.0, 0.04]
+    assert matched["force_torque"]["contact_on_n"] == 12.0
+    assert matched["force_torque"]["contact_off_n"] == 6.0
+    assert cfg == load_config()  # the original is untouched
+    matched["camera_std"] = cfg["camera_std"]
+    matched["force_torque"] = matched["force_torque"] | {
+        name: cfg["force_torque"][name] for name in ("contact_on_n", "contact_off_n")
+    }
+    assert matched == cfg

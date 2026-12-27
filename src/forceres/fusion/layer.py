@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,15 @@ class FusedState:
 
 def load_config(path: Path = REPO_ROOT / "configs/fusion.yaml") -> dict:
     return yaml.safe_load(path.read_text())
+
+
+def match_noise(cfg: dict, k: float) -> dict:
+    """The fusion settings for sensors k times as noisy as the ones they were tuned for (D-036)."""
+    cfg = copy.deepcopy(cfg)
+    cfg["camera_std"] = [k * s for s in cfg["camera_std"]]
+    for name in ("contact_on_n", "contact_off_n"):
+        cfg["force_torque"][name] *= k
+    return cfg
 
 
 def load_calibration(path: Path = REPO_ROOT / "configs/ft_calibration.yaml") -> GravityCalibration:

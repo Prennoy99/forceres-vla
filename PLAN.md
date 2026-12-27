@@ -286,6 +286,9 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
   Whether scaled settings also restore E4's success is not tested. E3 has no such settings, and noise hardly affects it; how much it uses the camera and force readings at all is not known.
 - **Stiffest drawers** (50 N and more, of 39): E1 0, E6 15, E3 17, E4 22, E2 39.
 
+**Follow-up on the noise result** (D-036, agreed 2026-12-27, before the runs): E4 on the perturbed tuning episodes at k = 2 and 4, as used (A), with fusion settings scaled with k (B), and with the reported uncertainty also capped at its training range (C). E3 for comparison. It does not change the verdicts above.
+- [ ] Run it and report. Then M5b, starting with the three plate E2 runs and the E2 gate, whatever the result.
+
 ### M7 · ROS2 + C++ deployment
 - Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
 - Parity tests per D-010; closed-loop check per D-011; latency benchmark (p50/p95/p99).
@@ -318,3 +321,4 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 - 2026-12-26: M5a finished. E3 and E6 are not clearly separated from E4 on the drawer.
 - 2026-12-26: D-034 and D-035 accepted; M6a started on the test seeds.
 - 2026-12-26: M6a done. H1 supported on the drawer, H2 only at normal noise and narrowly. E4 fails when the noise grows, because the fusion settings assume k = 1.
+- 2026-12-27: Follow-up on the fusion settings at higher noise agreed (D-036), on tuning episodes only.
