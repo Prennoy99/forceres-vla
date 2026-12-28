@@ -1,0 +1,4 @@
+task,policy,trained_steps,physics,first_seed,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+plate,plate_raw_s0,300000,perturbed,30000,50,33,0.66,0.522,0.776,86.8,78,15.4,0.2646,82.69
+plate,plate_raw_s1,300000,perturbed,30050,50,36,0.72,0.583,0.825,102.1,75,19.9,0.2297,64.95
+plate,plate_raw_s2,300000,perturbed,30100,50,21,0.42,0.294,0.558,97.3,95,20.8,0.2252,77.42

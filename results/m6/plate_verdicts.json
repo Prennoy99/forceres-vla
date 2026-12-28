@@ -1,0 +1,16 @@
+{
+  "main": {
+    "H1: E4 solves more than the VLA alone": "supported",
+    "H2: E4 solves more than E3": "supported",
+    "H2: the lead grows with noise": "inconclusive",
+    "H3: E4 solves more than E6 (this task)": "inconclusive",
+    "H4: E4 exceeds the force threshold less often": "inconclusive"
+  },
+  "check_without_seen_layouts": {
+    "H1: E4 solves more than the VLA alone": "supported",
+    "H2: E4 solves more than E3": "supported",
+    "H2: the lead grows with noise": "inconclusive",
+    "H3: E4 solves more than E6 (this task)": "inconclusive",
+    "H4: E4 exceeds the force threshold less often": "inconclusive"
+  }
+}
