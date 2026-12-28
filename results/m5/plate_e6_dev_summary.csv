@@ -1,0 +1,16 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+plate,plate_fused_no_force_s0,100032,perturbed,50,32,0.64,0.501,0.759,113.4,101,26.8,0.2124,37.08
+plate,plate_fused_no_force_s0,200064,perturbed,50,36,0.72,0.583,0.825,89.2,109,22.1,0.203,35.91
+plate,plate_fused_no_force_s0,250080,perturbed,50,29,0.58,0.442,0.706,99.0,110,31.1,0.214,36.65
+plate,plate_fused_no_force_s0,275088,perturbed,50,37,0.74,0.604,0.841,88.2,72,16.4,0.2414,40.76
+plate,plate_fused_no_force_s0,300000,perturbed,50,40,0.8,0.67,0.888,99.6,116,26.8,0.2303,44.45
+plate,plate_fused_no_force_s1,100032,perturbed,50,30,0.6,0.462,0.724,129.7,150,35.5,0.2011,35.64
+plate,plate_fused_no_force_s1,200064,perturbed,50,34,0.68,0.542,0.792,103.5,118,24.6,0.2137,37.65
+plate,plate_fused_no_force_s1,250080,perturbed,50,41,0.82,0.692,0.902,101.5,127,26.5,0.2252,43.9
+plate,plate_fused_no_force_s1,275088,perturbed,50,35,0.7,0.562,0.809,85.9,97,18.2,0.2366,46.6
+plate,plate_fused_no_force_s1,300000,perturbed,50,38,0.76,0.626,0.857,127.6,177,36.8,0.2337,39.97
+plate,plate_fused_no_force_s2,100032,perturbed,50,35,0.7,0.562,0.809,99.3,91,25.4,0.1888,43.27
+plate,plate_fused_no_force_s2,200064,perturbed,50,40,0.8,0.67,0.888,89.2,105,20.3,0.2701,49.45
+plate,plate_fused_no_force_s2,250080,perturbed,50,40,0.8,0.67,0.888,79.2,68,13.7,0.3167,54.32
+plate,plate_fused_no_force_s2,275088,perturbed,50,34,0.68,0.542,0.792,93.4,135,25.3,0.2445,47.15
+plate,plate_fused_no_force_s2,300000,perturbed,50,38,0.76,0.626,0.857,79.7,117,14.8,0.3147,52.87

@@ -1,0 +1,4 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+plate,plate_fused_s0,300000,perturbed,50,39,0.78,0.648,0.872,96.9,86,21.4,0.2261,11.23
+plate,plate_fused_s1,300000,perturbed,50,40,0.8,0.67,0.888,84.6,105,17.5,0.2871,10.55
+plate,plate_fused_s2,300000,perturbed,50,40,0.8,0.67,0.888,84.8,84,19.3,0.2543,10.48

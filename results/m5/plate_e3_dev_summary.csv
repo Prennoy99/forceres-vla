@@ -1,0 +1,16 @@
+task,policy,trained_steps,physics,episodes,successes,success_rate,ci_low,ci_high,mean_steps_success,peak_step_force_median_n,mean_force_n,mean_correction,tracking_rmse_mm
+plate,plate_raw_s0,100032,perturbed,50,37,0.74,0.604,0.841,87.1,79,20.2,0.2804,11.87
+plate,plate_raw_s0,200064,perturbed,50,41,0.82,0.692,0.902,83.7,59,17.2,0.2644,10.45
+plate,plate_raw_s0,250080,perturbed,50,32,0.64,0.501,0.759,95.3,68,14.1,0.2405,12.21
+plate,plate_raw_s0,275088,perturbed,50,37,0.74,0.604,0.841,77.4,56,12.1,0.2692,11.89
+plate,plate_raw_s0,300000,perturbed,50,38,0.76,0.626,0.857,80.9,60,13.7,0.254,11.01
+plate,plate_raw_s1,100032,perturbed,50,33,0.66,0.522,0.776,101.4,80,24.2,0.1821,10.45
+plate,plate_raw_s1,200064,perturbed,50,21,0.42,0.294,0.558,118.6,69,16.0,0.2504,12.14
+plate,plate_raw_s1,250080,perturbed,50,38,0.76,0.626,0.857,88.2,56,15.6,0.1954,10.59
+plate,plate_raw_s1,275088,perturbed,50,42,0.84,0.715,0.917,91.1,64,16.8,0.1949,9.77
+plate,plate_raw_s1,300000,perturbed,50,31,0.62,0.482,0.741,96.9,67,16.8,0.1937,11.25
+plate,plate_raw_s2,100032,perturbed,50,33,0.66,0.522,0.776,85.5,64,19.2,0.2187,10.68
+plate,plate_raw_s2,200064,perturbed,50,37,0.74,0.604,0.841,88.0,63,17.6,0.2693,10.55
+plate,plate_raw_s2,250080,perturbed,50,43,0.86,0.738,0.93,86.4,58,13.9,0.2571,11.09
+plate,plate_raw_s2,275088,perturbed,50,33,0.66,0.522,0.776,82.7,59,14.5,0.2671,10.83
+plate,plate_raw_s2,300000,perturbed,50,38,0.76,0.626,0.857,89.9,98,20.3,0.2235,10.87

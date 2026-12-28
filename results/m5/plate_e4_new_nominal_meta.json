@@ -1,0 +1,28 @@
+{
+  "code_version": "b7ae6214f06f",
+  "command": {
+    "name": "plate_e4_new_nominal",
+    "zero": false,
+    "tasks": null,
+    "runs": [
+      "plate_fused_s0",
+      "plate_fused_s1",
+      "plate_fused_s2"
+    ],
+    "at": [
+      300000
+    ],
+    "nominal": true,
+    "noise": 1.0,
+    "match_noise": false,
+    "cap_std": false,
+    "episodes": null,
+    "first_seed": 20000,
+    "test": false,
+    "envs": 16,
+    "spares": 2,
+    "out": "m5"
+  },
+  "ranges": null,
+  "wall_clock_s": 159
+}

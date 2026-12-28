@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate): the three E2 runs passed the gate; E4, E3 and E6 are running. M7 (C++) has started on the laptop. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-27
+**Current milestone:** M5b (plate) is finished: all 12 runs are trained and evaluated, and the final plate test waits for a decision. M7 (C++): the node matches Python; the simulator bridge and the closed-loop check are left. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-28
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -24,7 +24,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M4 | Residual RL infrastructure | Done | Server |
 | M5a | Training: drawer | Done | Server |
 | M6a | Evaluation: drawer | Done | Server |
-| M5b/c | Training: plate, knob | In progress (plate) | Server |
+| M5b/c | Training: plate, knob | Plate done, knob undecided | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | In progress | Laptop |
 | M8 | Write-up | Not started | Laptop |
@@ -288,14 +288,14 @@ Noise sweep (E5), perturbed, solved of 150 and per seed:
 
 **Follow-up on the noise result** (D-036, agreed 2026-12-27, before the runs): E4 on the perturbed tuning episodes at k = 2 and 4, as used (A), with fusion settings scaled with k (B), and with the reported uncertainty also capped at its training range (C). E3 for comparison. It does not change the verdicts above.
 - [x] Run it and report. **Neither B nor C passes the rule.**
-- [ ] M5b, starting with the three plate E2 runs and the E2 gate.
+- [x] M5b, starting with the three plate E2 runs and the E2 gate.
 
 **M5b, plate** (agreed 2026-12-27, before the runs):
 - [x] E2, seeds 0, 1 and 2, 300,000 steps each, two at a time, with the same evaluations as the drawer.
 - [x] E2 gate (D-016), **pass**, against the VLA alone: 24/50 perturbed tuning and 25/50 new perturbed episodes. If E2 does not beat it, the other nine plate runs are skipped.
 - [x] Stop and report before E4, E3 and E6.
 - [x] Meanwhile: write the M7 plan and check whether ROS 2 fits on the laptop's disk (it does). Nothing is built before the plan is agreed.
-- [ ] E4, E3 and E6, seeds 0, 1 and 2 each (agreed 2026-12-27), judged as on the drawer: last policy as the main result, the average over 250,000, 275,000 and 300,000 steps on the tuning episodes as the second measure. Then stop before the final plate test.
+- [x] E4, E3 and E6, seeds 0, 1 and 2 each (agreed 2026-12-27), judged as on the drawer: last policy as the main result, the average over 250,000, 275,000 and 300,000 steps on the tuning episodes as the second measure. Then stop before the final plate test.
 
 E2 on the plate, solved of 50 (last policy, from `results/m5/`; VLA alone from `results/pre5/`):
 
@@ -312,7 +312,39 @@ E2 on the plate, solved of 50 (last policy, from `results/m5/`; VLA alone from `
 - **Force:** the median peak falls from 97 N to 54–58 N (new perturbed episodes), but the share above the 122 N threshold does not: 12 of 150 against 3 of 50. H4 is decided by that share (D-035).
 - **Memory:** at least 43 GB stayed free.
 
-Perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
+**M5b, E4, E3 and E6 on the plate** (300,000 steps, last policy; solved out of 50, episodes above 122 N in brackets, from `results/m5/`; VLA alone from `results/pre5/`):
+
+| Policy | Perturbed, tuning | Perturbed, new | Normal, tuning | Normal, new |
+| --- | --- | --- | --- | --- |
+| VLA alone | 24 (3) | 25 (3) | 47 (2) | 46 (3) |
+| E3, seed 0 | 38 (7) | 37 (4) | 43 (5) | 43 (3) |
+| E3, seed 1 | 31 (3) | 32 (3) | 40 (0) | 43 (1) |
+| E3, seed 2 | 38 (12) | 37 (16) | 45 (11) | 43 (12) |
+| E4, seed 0 | 44 (10) | 39 (11) | 47 (2) | 49 (1) |
+| E4, seed 1 | 40 (11) | 40 (11) | 45 (9) | 45 (9) |
+| E4, seed 2 | 46 (4) | 40 (5) | 49 (5) | 48 (5) |
+| E6, seed 0 | 40 (21) | 33 (33) | 43 (14) | 47 (30) |
+| E6, seed 1 | 38 (40) | 37 (42) | 41 (41) | 49 (38) |
+| E6, seed 2 | 38 (19) | 38 (15) | 47 (24) | 41 (19) |
+
+Main measure (new perturbed episodes) and second measure (tuning episodes, average of the last three snapshots, seeds 0 to 2):
+
+| Policy | New perturbed, pooled | Wilson 95% CI | Per seed | Second measure, mean of 50 | Per seed |
+| --- | --- | --- | --- | --- | --- |
+| E2 | 136/150 | 0.85–0.94 | 47, 46, 43 | not run | |
+| E4 | 119/150 | 0.72–0.85 | 39, 40, 40 | 42.9 | 44.0, 40.7, 44.0 |
+| E6 | 108/150 | 0.64–0.79 | 33, 37, 38 | 36.9 | 35.3, 38.0, 37.3 |
+| E3 | 106/150 | 0.63–0.77 | 37, 32, 37 | 36.9 | 35.7, 37.0, 38.0 |
+| VLA alone | 25/50 | 0.37–0.63 | | | |
+
+- **E4 against the VLA alone (H1):** clear. Each seed fixes 16 failures and breaks 1 or 2 successes. The seeds agree closely.
+- **E4 against E3 (H2) and E6 (H3): inconclusive so far.** E4 is ahead at every seed and on both measures, but the intervals on the new episodes overlap. On the tuning episodes, E4 against E3 would pass the rule (130 against 107).
+- **High friction** (above x1.2, 21 new episodes): VLA alone 1, E3 12, 5 and 9, E6 7, 9 and 12, E4 13, 13 and 12, E2 20, 20 and 15.
+- **Force (H4):** above 122 N in 27 of 150 new perturbed episodes for E4, 12 for E2, 23 for E3 and 90 for E6, against 3 of 50 for the VLA alone. E4 pushes hard more often than the VLA, so H4 will not be supported on the plate. E6 does so far more often than E4 at every seed; this comparison was not planned beforehand.
+- **E6's object tracker is weak on the plate, by design and not by a fault.** Its median tracking error is 42 to 55 mm, against about 10 mm for the others. Without the contact flag the tracker keeps the settings for a resting plate, lags behind and rejects good images. On the 30 recorded VLA episodes: 10.4 mm with force, 24.4 mm without, 15.3 mm without force but with the settings for a moving plate; the held camera value has 17.3 mm. On the drawer the difference is small (6.6 and 7.2 mm). So on the plate, E4 against E6 measures the force sensor in the policy and in the tracker together, and a retuned tracker might make E6 better.
+- **Memory:** at least 42 GB stayed free. No errors.
+
+Noise follow-up (D-036): perturbed tuning episodes, solved of 150 (seeds 0, 1, 2), from `results/noise_followup/`:
 
 | Version | k = 2 | k = 4 | Tracking error, k = 2 / 4 | Above 160 N, k = 2 / 4 |
 | --- | --- | --- | --- | --- |
@@ -395,3 +427,4 @@ Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably b
 - 2026-12-27: Plate E2 runs finished, gate passed.
 - 2026-12-27: D-038 accepted. The nine other plate runs and M7 started.
 - 2026-12-27: M7: C++ node matches Python on all recorded drawer episodes; p99 0.41 ms per step. The closed-loop check is left. Message conventions proposed (D-039).
+- 2026-12-28: M5b finished. E4 clearly beats the VLA alone on the plate; E3 and E6 are not clearly separated from E4.
