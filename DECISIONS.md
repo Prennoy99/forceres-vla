@@ -46,7 +46,8 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-036 | Architecture | Follow-up: does fusion that knows the noise level restore E4? | Accepted |
 | D-037 | Process | The GitHub repo is public now; MIT licence | Accepted |
 | D-038 | Deployment | M7: build and measure on the laptop, closed-loop check on the server (amends D-011) | Accepted |
-| D-039 | Deployment | ROS message conventions for the lockstep | Proposed |
+| D-039 | Deployment | ROS message conventions for the lockstep | Accepted |
+| D-040 | Deployment | Closed-loop check on check seeds, with a comparison at every step (amends D-011, D-038) | Accepted |
 
 ---
 
@@ -432,7 +433,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Consequences:** The latency numbers come from the laptop CPU, as the brief asks. If Podman does not work, the fallback is the laptop, overnight, with nothing else open.
 
 ## D-039 · ROS message conventions for the lockstep
-2026-12-27 · Deployment · Proposed · extends D-009
+2026-12-27 · Deployment · Accepted 2026-12-28 · extends D-009
 
 - **Context:** The C++ node has to know when a control step is complete, and which readings are new. The brief's topics leave both open.
 - **Proposal:**
@@ -442,3 +443,13 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - `/residual_action` holds the correction before scaling, and the time the node needed. Scaling and clipping stay in the bridge, where the Python environment already does them.
   - The C++ code supports only the settings that E4 uses (first-order filter, velocity contact update). It stops with an error for anything else.
 - **Consequences:** A real robot would need a timer instead of the lockstep. That is outside this project. The test data includes the drawer E4 policy of seed 0 (326 KB), so it becomes public with the next push.
+
+## D-040 · Closed-loop check on check seeds, with a comparison at every step
+2026-12-28 · Deployment · Accepted · amends D-011 and D-038
+
+- **Context:** D-011 and D-038 run the ROS 2 closed loop on 50 test episodes. A fault in the bridge would mean running them again, but test episodes are used once (D-007). The pass rule is also wide: a small fault could go unnoticed.
+- **Decision:**
+  - The check uses the drawer E4 policy of seed 0 on the perturbed check episodes 20000–20049. In Python it solved 36 of 50 there, so 30 to 41 pass (Wilson 95% interval).
+  - At every step, the Python fusion layer and policy get the same sensor readings as the C++ node. The largest difference between the two corrections must stay within 1e-4, the limit of D-010. The C++ correction is the one that moves the robot.
+  - The number of episodes that end as in the Python run is reported too.
+- **Consequences:** The check is no longer a second result on the test episodes. It shows that the deployed controller behaves like the Python one.
