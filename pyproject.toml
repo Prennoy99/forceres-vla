@@ -38,6 +38,7 @@ forceres-report = "forceres.scripts.report:main"
 forceres-score-fusion = "forceres.scripts.score_fusion:main"
 forceres-export-deploy = "forceres.scripts.export_deploy:main"
 forceres-latency = "forceres.scripts.latency:main"
+forceres-closed-loop = "forceres.scripts.closed_loop:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.9"]

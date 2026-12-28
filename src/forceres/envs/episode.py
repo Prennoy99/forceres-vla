@@ -84,11 +84,11 @@ class SimulatedEpisode:
         self.env.render = True
         obs, _ = self.env.reset(seed=seed, perturbation=self.physics, layout=layout)
         self.reader = CleanSignalReader(self.env)
-        camera, clean = self.reader.camera(), self.reader.read()
-        self.sensors = SensorSuite(camera, spec.noise_scale)
+        self.camera, clean = self.reader.camera(), self.reader.read()
+        self.sensors = SensorSuite(self.camera, spec.noise_scale)
         self.fusion = FusionLayer(
             spec.task,
-            camera,
+            self.camera,
             self.fusion_cfg,
             self.calibration,
             use_force=spec.condition != "fused_no_force",
@@ -123,6 +123,7 @@ class SimulatedEpisode:
 
     def _sense(self, frame, clean, contact_force: float) -> np.ndarray:
         fused = self.fusion.step(frame)
+        self.frame, self.fused = frame, fused  # for the C++ controller (D-040)
         self.squared_error += float(np.sum((fused.position - clean.target) ** 2))
         self.steps += 1
         truth = None

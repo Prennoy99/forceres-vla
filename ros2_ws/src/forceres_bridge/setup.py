@@ -11,5 +11,10 @@ setup(
     ],
     install_requires=["setuptools"],
     extras_require={"test": ["pytest"]},  # tells colcon to use pytest
-    entry_points={"console_scripts": ["replay = forceres_bridge.replay:main"]},
+    entry_points={
+        "console_scripts": [
+            "replay = forceres_bridge.replay:main",
+            "sim_bridge = forceres_bridge.sim_bridge:main",
+        ]
+    },
 )

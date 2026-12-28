@@ -368,7 +368,7 @@ Noise follow-up (D-036): perturbed tuning episodes, solved of 150 (seeds 0, 1, 2
   - [x] C++ force pipeline, EKF and observation, with a parity test per stage. All stages were written before the first test run, not one after the other as planned.
   - [x] `residual_controller` node, messages (D-039) and the chained parity test. The CI job is written but runs only after the next push.
   - [x] Latency benchmark on the laptop.
-  - [ ] `sim_bridge`, written on the laptop.
+  - [x] `sim_bridge` and `forceres-closed-loop`, written on the laptop. Recorded episodes through the socket, the bridge and the C++ node give the Python corrections (20 ROS tests, 115 Python tests). Not yet run with the simulator.
   - [ ] Closed-loop check on the server (D-040), after the final plate test.
 
 **M7 results so far** (drawer E4, seed 0, laptop i5-8350U):
