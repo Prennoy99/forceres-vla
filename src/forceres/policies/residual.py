@@ -6,6 +6,17 @@ from pathlib import Path
 
 import numpy as np
 
+from forceres.version import REPO_ROOT
+
+
+def run_folder(run: str) -> Path:
+    """A training run made here, or else the final policy that comes with the repository."""
+    folders = REPO_ROOT / "outputs/train" / run, REPO_ROOT / "trained" / run
+    for folder in folders:
+        if (folder / "config.json").exists():
+            return folder
+    raise FileNotFoundError(f"no training run {run} in outputs/train or trained")
+
 
 class ResidualPolicy:
     """Deterministic policy: normalise, two ReLU layers, tanh. Output in [-1, 1]."""

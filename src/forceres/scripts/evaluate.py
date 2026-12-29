@@ -25,7 +25,7 @@ from forceres.envs.perturbations import TASKS, Perturbation
 from forceres.envs.vec_residual import VecResidualVLA
 from forceres.eval.stats import wilson
 from forceres.policies.observation import sensed_size
-from forceres.policies.residual import ResidualPolicy
+from forceres.policies.residual import ResidualPolicy, run_folder
 from forceres.scripts.baseline import DEV_SEED_START, write_csv
 from forceres.version import REPO_ROOT, code_version
 
@@ -80,7 +80,7 @@ def main() -> None:
     p.add_argument("--name", required=True)
     p.add_argument("--zero", action="store_true", help="VLA alone through the same wrapper")
     p.add_argument("--tasks", nargs="+", choices=list(TASKS), help="with --zero")
-    p.add_argument("--runs", nargs="*", default=[], help="folder names in outputs/train")
+    p.add_argument("--runs", nargs="*", default=[], help="folder names in outputs/train or trained")
     p.add_argument("--at", nargs="+", type=int, help="snapshots nearest to these steps")
     p.add_argument("--nominal", action="store_true", help="original physics")
     p.add_argument("--noise", type=float, default=1.0, help="sensor noise multiplier k")
@@ -114,7 +114,7 @@ def main() -> None:
                 label = {"policy": "vla", "trained_steps": 0}
                 jobs.append((label, task, "fused", None, cfg, first))
     for run in args.runs:
-        folder = REPO_ROOT / "outputs/train" / run
+        folder = run_folder(run)
         saved = json.loads((folder / "config.json").read_text())
         files = sorted((folder / "policies").glob("step_*.npz"))
         steps = [int(f.stem.split("_")[1]) for f in files]

@@ -49,6 +49,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-039 | Deployment | ROS message conventions for the lockstep | Accepted |
 | D-040 | Deployment | Closed-loop check on check seeds, with a comparison at every step (amends D-011, D-038) | Accepted |
 | D-041 | Scope | Knob task dropped (closes D-024's open point, amends D-016) | Accepted |
+| D-042 | Data | The final policies are part of the repository (amends D-008, D-019, D-029) | Accepted |
 
 ---
 
@@ -463,3 +464,11 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 - **Decision:** No training and no final test on the knob task. The study covers two tasks, the drawer and the plate.
 - **Why:** At 96% there is almost nothing left for a correction to improve, so none of H1 to H4 could be tested there. Making the task hard enough needed unrealistic friction (D-024). The runs would take about 10 hours.
 - **Consequences:** The knob baseline is still reported, as a task without headroom. The claims are limited to two tasks. M5c is dropped, and M6 combines drawer and plate.
+
+## D-042 · The final policies are part of the repository
+2026-12-29 · Data · Accepted · amends D-008, D-019 and D-029
+
+- **Context:** D-008 publishes the final policies and results on the Hugging Face Hub. All 24 final policies together are only 7.5 MB, and the results are already in the repository.
+- **Decision:** The last policy of each of the 24 runs, with its training configuration, is in `trained/<run>/`. The scripts use it when `outputs/train/<run>/` does not exist. Intermediate snapshots, resume checkpoints and replay buffers stay on the server.
+- **Why:** A clone is enough to repeat the evaluations without training. No account and no second place to keep up to date.
+- **Consequences:** The files stay in the git history for good, so only final policies go there. Publishing on the Hub is still possible later.

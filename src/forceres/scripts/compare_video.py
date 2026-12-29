@@ -17,7 +17,7 @@ import yaml
 from forceres.envs.episode import TEST_SEED_START, EpisodeSpec, LocalWorker, SimulatedEpisode
 from forceres.envs.vec_residual import VecResidualVLA
 from forceres.policies.observation import sensed_size
-from forceres.policies.residual import ResidualPolicy
+from forceres.policies.residual import ResidualPolicy, run_folder
 from forceres.scripts.evaluate import run_episodes
 from forceres.version import REPO_ROOT
 from forceres.viz.style import INK, SURFACE
@@ -101,7 +101,7 @@ def main() -> None:
 
     from forceres.policies.vla import BaseVLA
 
-    train = REPO_ROOT / "outputs/train" / args.run
+    train = run_folder(args.run)
     saved = json.loads((train / "config.json").read_text())
     task, cfg = saved["task"], saved["config"]
     policy = ResidualPolicy.load(train / f"policies/step_{cfg['sac']['total_steps']:07d}.npz")

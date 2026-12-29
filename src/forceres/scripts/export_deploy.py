@@ -21,7 +21,7 @@ import yaml
 from forceres.fusion.reference import reference_rows, write_reference
 from forceres.fusion.score import frames, load_episode
 from forceres.policies.onnx_export import save_onnx
-from forceres.policies.residual import ResidualPolicy
+from forceres.policies.residual import ResidualPolicy, run_folder
 from forceres.sensors.models import CleanSignals, SensorSuite
 from forceres.version import REPO_ROOT
 
@@ -64,9 +64,7 @@ def main() -> None:
     timing = wrapper["n_replan"], wrapper["max_steps"]
 
     out.mkdir(parents=True, exist_ok=True)
-    policy = ResidualPolicy.load(
-        REPO_ROOT / "outputs/train" / args.run / f"policies/step_{args.at:07d}.npz"
-    )
+    policy = ResidualPolicy.load(run_folder(args.run) / f"policies/step_{args.at:07d}.npz")
     save_onnx(policy, out / "policy.onnx")
     for name in ("fusion.yaml", "ft_calibration.yaml"):
         if not args.fixtures:  # the tests read the originals, so they notice a changed setting

@@ -26,7 +26,7 @@ from forceres.envs.episode import TEST_SEED_START, EpisodeSpec, LocalWorker, Sim
 from forceres.envs.vec_residual import VecResidualVLA
 from forceres.eval.stats import wilson
 from forceres.policies.observation import sensed_size
-from forceres.policies.residual import ResidualPolicy
+from forceres.policies.residual import ResidualPolicy, run_folder
 from forceres.scripts.baseline import write_csv
 from forceres.scripts.evaluate import check_physics, run_episodes
 from forceres.version import REPO_ROOT, code_version
@@ -85,7 +85,7 @@ def main() -> None:
     if args.first_seed + args.episodes > TEST_SEED_START:
         p.error("not on test episodes (D-040)")
 
-    train = REPO_ROOT / "outputs/train" / args.run
+    train = run_folder(args.run)
     saved = json.loads((train / "config.json").read_text())
     task, cfg = saved["task"], saved["config"]
     step = cfg["sac"]["total_steps"]

@@ -1,0 +1,86 @@
+{
+  "task": "drawer",
+  "condition": "fused_no_force",
+  "seed": 0,
+  "envs": 16,
+  "config": {
+    "wrapper": {
+      "n_replan": 10,
+      "max_steps": 300,
+      "residual_scale": [
+        0.3,
+        0.3,
+        0.3,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "nominal_share": 0.2
+    },
+    "reward": {
+      "success": 1.0,
+      "progress": 1.0,
+      "residual_penalty": 0.005,
+      "force_penalty": 0.005,
+      "force_threshold_n": {
+        "drawer": 160.0,
+        "plate": 122.0
+      }
+    },
+    "sac": {
+      "total_steps": 300000,
+      "warmup_steps": 10000,
+      "warmup_noise": 0.1,
+      "warmup_correlation": 0.9,
+      "base_share": 0.25,
+      "policy_starts": 20000,
+      "initial_std": 0.1,
+      "learning_rate": 0.0003,
+      "policy_learning_rate": 3e-05,
+      "anchor": 0.02,
+      "buffer_size": 300000,
+      "batch_size": 1024,
+      "gamma": 0.99,
+      "tau": 0.005,
+      "updates_per_step": 0.25,
+      "net_arch": [
+        256,
+        256
+      ],
+      "ent_coef": "auto_0.001",
+      "ent_learning_rate": 0.001,
+      "target_entropy": -6.0
+    }
+  },
+  "ranges": {
+    "drawer_damping": [
+      0.42044820762685725,
+      5.656854249492381
+    ],
+    "drawer_friction_n": [
+      16.0,
+      75.0
+    ],
+    "plate_mass": [
+      0.42044820762685725,
+      3.9482220388574776
+    ],
+    "slide_friction": [
+      0.42044820762685725,
+      2.378414230005442
+    ],
+    "knob_damping": [
+      1.0,
+      3.9482220388574776
+    ],
+    "knob_offset_m": [
+      0.0,
+      0.025
+    ],
+    "knob_friction_nm": [
+      0.0,
+      0.0
+    ]
+  },
+  "code_version": "55a1b0a4f0a8"
+}
