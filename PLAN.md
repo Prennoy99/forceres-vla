@@ -1,14 +1,14 @@
 # Plan
 
-**Current milestone:** M5b (plate) is finished: all 12 runs are trained, and the final plate test (M6b) is done. M7 (C++): the node matches Python and the simulator bridge is written; the closed-loop check on the server is left. The knob task waits for a decision. The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-28
+**Current milestone:** M5b (plate) is finished: all 12 runs are trained, and the final plate test (M6b) is done. M7 (C++): the node matches Python and the simulator bridge is written; the closed-loop check on the server is left. The knob task is dropped (D-041). The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-29
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
 ## Execution order
 
 ```
-M0 → M1 (gate) → M2 → M3 → M4 → M5a drawer → M6a drawer ─┬→ M5b plate → M5c knob → M6 full ─┬→ M8
-                                                          └→ M7 ROS2 + C++ (laptop) ──────────┘
+M0 → M1 (gate) → M2 → M3 → M4 → M5a drawer → M6a drawer ─┬→ M5b plate → M6b plate → M6 full ─┬→ M8
+                                                          └→ M7 ROS2 + C++ (laptop) ───────────┘
 ```
 
 M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020).
@@ -24,7 +24,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M4 | Residual RL infrastructure | Done | Server |
 | M5a | Training: drawer | Done | Server |
 | M6a | Evaluation: drawer | Done | Server |
-| M5b/c | Training: plate, knob | Plate done, knob undecided | Server |
+| M5b | Training: plate (the knob, M5c, is dropped: D-041) | Done | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
 | M7 | ROS2 + C++ deployment | In progress | Laptop |
 | M8 | Write-up | Not started | Laptop |
@@ -172,7 +172,7 @@ Last policy of one training run each, 50 episodes per cell, from `results/pre5/`
 
 ### M5 · Training (task by task, D-016)
 - For each task: E2 → E4 → E3 → E6, 3 seeds each. After the E2 runs, apply the E2 gate on dev seeds.
-- Order: M5a drawer → M5b plate → M5c knob.
+- Order: M5a drawer → M5b plate. M5c knob is dropped (D-041).
 - **Accept (per task):** checkpoints on the server (D-029), training curves logged, GPU-hours recorded.
 
 **M5a, E2 on the drawer** (300,000 steps, last policy, 50 episodes per cell, from `results/m5/`):
@@ -465,3 +465,4 @@ Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably b
 - 2026-12-28: M5b finished. E4 clearly beats the VLA alone on the plate; E3 and E6 are not clearly separated from E4.
 - 2026-12-28: D-039 and D-040 accepted. Final plate test (M6b) and the simulator bridge started.
 - 2026-12-28: M6b done. On the plate, H1 is supported and H2 narrowly, at normal noise. H3 misses the rule narrowly. Simulator bridge written.
+- 2026-12-29: Knob task dropped (D-041). Closed-loop check on the server started.

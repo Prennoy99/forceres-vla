@@ -48,6 +48,7 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
 | D-038 | Deployment | M7: build and measure on the laptop, closed-loop check on the server (amends D-011) | Accepted |
 | D-039 | Deployment | ROS message conventions for the lockstep | Accepted |
 | D-040 | Deployment | Closed-loop check on check seeds, with a comparison at every step (amends D-011, D-038) | Accepted |
+| D-041 | Scope | Knob task dropped (closes D-024's open point, amends D-016) | Accepted |
 
 ---
 
@@ -454,3 +455,11 @@ Design decisions for ForceRes-VLA. Where an entry here conflicts with the [techn
   - The number of episodes that end as in the Python run is reported too.
   - The simulator, the VLA and the sensor models run in the project's Python environment, not in the container. They send each step's readings to the `sim_bridge` node through a Unix socket in the repository folder. `sim_bridge` and the C++ node run in the container. This narrows D-009, which has the simulator inside `sim_bridge`, and D-038 ("in the same image"): the container needs neither the GPU nor the simulator. The topics and their content stay as in D-009 and D-039.
 - **Consequences:** The check is no longer a second result on the test episodes. It shows that the deployed controller behaves like the Python one.
+
+## D-041 · Knob task dropped
+2026-12-29 · Scope · Accepted · closes the open point of D-024, amends D-016
+
+- **Context:** D-024 put the knob task on hold because it fails the headroom gate: the VLA alone solves 49 of 50 normal and 48 of 50 perturbed tuning episodes. Drawer and plate are now finished.
+- **Decision:** No training and no final test on the knob task. The study covers two tasks, the drawer and the plate.
+- **Why:** At 96% there is almost nothing left for a correction to improve, so none of H1 to H4 could be tested there. Making the task hard enough needed unrealistic friction (D-024). The runs would take about 10 hours.
+- **Consequences:** The knob baseline is still reported, as a task without headroom. The claims are limited to two tasks. M5c is dropped, and M6 combines drawer and plate.
