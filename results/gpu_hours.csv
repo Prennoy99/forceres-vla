@@ -15,3 +15,4 @@ date,platform,gpu,milestone,run_id,config,seed,gpu_hours,notes
 2026-12-28,adserver,RTX A6000,M5,"M5b plate E4, E3 and E6",configs/residual.yaml,0-2,6.57,"nine runs, 300k steps each, and evaluations; wall-clock"
 2026-12-28,adserver,RTX A6000,M6,M6b plate,configs/residual.yaml,30000-30149,0.55,"final evaluation, 12 policies and the VLA alone, and the noise sweep; wall-clock"
 2026-12-29,adserver,RTX A6000,M7,closed-loop check,D-040,20000-20049,0.15,"drawer E4 seed 0 through ROS 2, one trial episode included; wall-clock"
+2026-12-29,adserver,RTX A6000,M8,video and closed-loop follow-up,D-040,20000-20049,0.29,"50 episodes in Python with one robot, 12 repeated four times, video; wall-clock"

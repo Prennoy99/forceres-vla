@@ -27,7 +27,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M5b | Training: plate (the knob, M5c, is dropped: D-041) | Done | Server |
 | M6 | Full evaluation and analysis | Done | Server, laptop |
 | M7 | ROS2 + C++ deployment | Done | Laptop, server |
-| M8 | Write-up | Not started | Laptop |
+| M8 | Write-up | In progress: final check and push left | Laptop, server |
 
 ## Milestones
 
@@ -446,12 +446,29 @@ Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably b
 | Contact flag | Identical at every step | Identical |
 | Same outcome as in the Python run | 45 of 50 | Reported only |
 
-The physics of all 50 episodes are the same as in the Python run. Of the five episodes that end differently, C++ solves three and Python two. As the corrections agree at every step, the C++ node does not explain them. The likely cause is rounding in the VLA, which plans for one robot here and for several at once in the Python run; this was not tested. One trial episode (seed 20000) ran before the full check, to test the setup. All 11 simulator tests and the ROS tests pass on the server.
+The physics of all 50 episodes are the same as in the Python run. Of the five episodes that end differently, C++ solves three and Python two. As the corrections agree at every step, the C++ node does not explain them. See the follow-up below. One trial episode (seed 20000) ran before the full check, to test the setup. All 11 simulator tests and the ROS tests pass on the server.
+
+**Why do single episodes end differently?** (follow-up, 2026-12-29, the same check episodes, `results/m7/closed_loop/`)
+
+| Run, one robot at a time | Episodes | Result |
+| --- | --- | --- |
+| Python | 50 | 36 solved; 41 end as with the C++ node, 44 as in the Python run with 16 robots |
+| Python again, twice | 12 | Identical to the first run, including the forces |
+| `forceres-closed-loop --without-bridge 0` | 12 | Identical to Python: the simulator side of the bridge changes nothing |
+| `forceres-closed-loop --without-bridge 1e-6` | 12 | Every episode takes a different course, 2 end differently |
+
+The first guess, rounding in the VLA because it plans for a different number of robots, does not explain it: with one robot, Python agrees with the C++ run less often (41 against 45). Differences as small as those of the C++ node (1e-6) are enough, because contact magnifies them. Single episodes are not comparable between two versions of the controller, success rates are.
 
 - **Accept:** parity within tolerance; closed-loop success inside that seed's Python E4 CI; latency table reported.
 
 ### M8 · Write-up
 - README with the pitch, architecture diagram, results table, figures, GIFs, limitations and reproduction commands; CI green.
+- Steps (agreed 2026-12-29):
+  - [x] Side-by-side video (`forceres-compare-video`), check episode 20016, plate E4 seed 0. Chosen by a rule: the first check episode with high friction where the VLA alone fails and all three E4 seeds finish well before the time limit.
+  - [x] The 24 final policies in `trained/` (D-042).
+  - [x] Short report, `docs/report.md`.
+  - [x] Follow-up on the closed-loop differences (M7).
+  - [ ] Final check in a fresh clone, then the push, after confirmation.
 
 ## Open items
 - None.
@@ -492,3 +509,4 @@ The physics of all 50 episodes are the same as in the Python run. Of the five ep
 - 2026-12-29: Closed-loop check passed: 37/50 with the C++ node, 36/50 in Python. M7 done. README updated with the plate and the C++ controller.
 - 2026-12-29: Pushed to GitHub (`4ee02f7`). Both CI jobs pass, the ROS job for the first time.
 - 2026-12-29: M6 done: one table and one set of verdicts for both tasks.
+- 2026-12-29: M8: video, report and policies added (D-042). Follow-up on the closed-loop differences: contact magnifies differences of 1e-6.
