@@ -18,7 +18,7 @@ from forceres.envs.vec_residual import VecResidualVLA  # noqa: E402
 from forceres.fusion.layer import FusionLayer  # noqa: E402
 from forceres.fusion.reference import read_reference  # noqa: E402
 from forceres.policies.observation import SensedObservation, sensed_size  # noqa: E402
-from forceres.scripts.closed_loop import judge  # noqa: E402
+from forceres.scripts.closed_loop import judge, with_errors  # noqa: E402, with_errors
 from forceres.scripts.evaluate import run_episodes  # noqa: E402
 from forceres.sensors.kinematics import PinholeCamera  # noqa: E402
 from forceres.sensors.models import SensorFrame  # noqa: E402
@@ -191,3 +191,13 @@ def test_pass_rule():
     assert judge(rows(33), python)["same_outcome"] == 47
     with pytest.raises(ValueError):
         judge(rows(36)[:40], python)
+
+
+def test_errors_are_added_only_up_to_their_size():
+    def policy(obs):
+        return np.full((len(obs), 6), 0.25, np.float32)
+
+    obs = np.zeros((1, 3), np.float32)
+    np.testing.assert_array_equal(with_errors(policy, 0.0)(obs), policy(obs))
+    error = np.abs(with_errors(policy, 1e-3)(obs) - policy(obs))
+    assert 0 < error.max() <= 1.001e-3

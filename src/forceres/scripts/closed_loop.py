@@ -5,6 +5,10 @@ Needs the bridge in the ROS 2 container at the same time, which waits for this s
   scripts/ros.sh run "ros2 run forceres_bridge sim_bridge --folder outputs/deploy/drawer" &
   forceres-closed-loop --run drawer_fused_s0 --python results/m5/drawer_e4_s01_new_episodes.csv
 
+With --without-bridge X, the Python policy moves the robot instead, with random errors of up to X
+added to its corrections. X = 0 must repeat forceres-evaluate with one robot exactly; X = 1e-6 shows
+what differences as small as those of the C++ node do to the outcome.
+
 Every episode is the one that forceres-evaluate gives the same seed. Writes
 <out>/<task>_{episodes.csv,summary.json}.
 """
@@ -65,6 +69,17 @@ def judge(rows: list[dict], python: dict[int, int]) -> dict:
     }
 
 
+def with_errors(policy, size: float):
+    """The Python policy with uniform random errors of up to `size` in every correction."""
+    rng = np.random.default_rng(0)
+
+    def act(obs: np.ndarray) -> np.ndarray:
+        correction = policy(obs)
+        return (correction + rng.uniform(-size, size, correction.shape)).astype(np.float32)
+
+    return act
+
+
 def check_camera(episode, path: Path) -> None:
     """The C++ node reads the camera from a file; it has to be the simulator's."""
     saved = yaml.safe_load(path.read_text())
@@ -77,6 +92,8 @@ def main() -> None:
     p.add_argument("--run", default="drawer_fused_s0")
     p.add_argument("--folder", type=Path, help="default: outputs/deploy/<task>")
     p.add_argument("--python", type=Path, help="episode CSV of forceres-evaluate, for the verdict")
+    p.add_argument("--without-bridge", type=float, metavar="X", help="see above")
+    p.add_argument("--name", help="of the output files, default: the task")
     p.add_argument("--first-seed", type=int, default=20_000)
     p.add_argument("--episodes", type=int, default=50)
     p.add_argument("--socket", type=Path, default=REPO_ROOT / "outputs/bridge.sock")
@@ -111,11 +128,15 @@ def main() -> None:
         args.first_seed,
         max_episodes=args.episodes,
     )
-    args.socket.parent.mkdir(parents=True, exist_ok=True)
-    print("ready, waiting for the bridge", flush=True)
-    link = listen(args.socket)
+    link = None
+    if args.without_bridge is None:
+        args.socket.parent.mkdir(parents=True, exist_ok=True)
+        print("ready, waiting for the bridge", flush=True)
+        link = listen(args.socket)
+        controller = RemoteController(link, env, worker.episode, policy)
+    else:
+        controller = with_errors(policy, args.without_bridge)
     camera_file = (args.folder or REPO_ROOT / "outputs/deploy" / task) / f"{task}_camera.yaml"
-    controller = RemoteController(link, env, worker.episode, policy)
 
     def act(obs):
         if env.slots[0] is not None and env.slots[0].t == 0:
@@ -126,18 +147,23 @@ def main() -> None:
     try:
         rows = run_episodes(env, act)
     finally:
-        link.close()
+        if link:
+            link.close()
         env.close()
     check_physics(rows, nominal=False)
     label = {"task": task, "policy": args.run, "trained_steps": step}
+    args.out.mkdir(parents=True, exist_ok=True)
+    name = args.name or task
+    if not link:
+        write_csv(args.out / f"{name}_episodes.csv", [label | r for r in rows])
+        return
     rows = [label | r | controller.checks[r["seed"]] for r in rows]
     if any(r["steps_checked"] != r["steps"] for r in rows):
         raise RuntimeError("some steps were not compared")
-    args.out.mkdir(parents=True, exist_ok=True)
-    write_csv(args.out / f"{task}_episodes.csv", rows)
+    write_csv(args.out / f"{name}_episodes.csv", rows)
     summary = {"code_version": code_version(), "wall_clock_s": round(time.time() - start)}
     summary |= judge(rows, python) if python else {"passed": None}
-    (args.out / f"{task}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (args.out / f"{name}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
 
