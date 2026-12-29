@@ -33,3 +33,13 @@ def test_final_policy(task, condition, seed):
 def test_unknown_run():
     with pytest.raises(FileNotFoundError):
         run_folder("no_such_run")
+
+
+def test_a_clone_without_training_runs_uses_the_final_policies(tmp_path, monkeypatch):
+    (tmp_path / "trained").symlink_to(TRAINED)
+    monkeypatch.setattr("forceres.policies.residual.REPO_ROOT", tmp_path)
+    assert run_folder("plate_raw_s1") == tmp_path / "trained/plate_raw_s1"
+    own = tmp_path / "outputs/train/plate_raw_s1"
+    own.mkdir(parents=True)
+    (own / "config.json").write_text("{}")
+    assert run_folder("plate_raw_s1") == own  # a run made here comes first
