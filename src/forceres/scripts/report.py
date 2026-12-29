@@ -1,9 +1,11 @@
-"""Final results for one task from the test episodes: one CSV, verdicts and figures (M6).
+"""Final results from the test episodes: tables, verdicts and figures (M6).
 
-  forceres-report --task drawer
+  forceres-report                  both tasks, and the summary of both
+  forceres-report --task drawer    one task only
 
 Reads results/m6/<task>_*_episodes.csv, which `forceres-evaluate --test` writes. Writes
 <task>_results.csv and <task>_verdicts.json next to them, and the figures to results/figures/.
+With both tasks it also writes results.csv and verdicts.json, which hold everything.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ NAMES = {
     "e4": "Fusion (E4)",
     "e2": "Simulator truth (E2)",
 }
+TASKS = ("drawer", "plate")
 NOISE = (0.5, 1.0, 2.0, 4.0)
 SEEN_LAYOUTS = 10  # used once when the checkpoint was chosen (D-021)
 
@@ -70,17 +73,28 @@ def judge(perturbed: dict, noisy: dict, success, over) -> dict[str, str]:
     }
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    p.add_argument("--task", default="drawer")
-    p.add_argument("--folder", type=Path, default=REPO_ROOT / "results/m6")
-    args = p.parse_args()
+def loss_without_force(tables: dict[str, list[dict]]) -> dict[str, dict]:
+    """How many more episodes E4 solves than E6, for H3: the brief expects most on the drawer."""
+    out = {}
+    for task, table in tables.items():
+        rows = {
+            r["condition"]: r for r in table if r["physics"] == "perturbed" and r["noise"] == 1.0
+        }
+        e4, e6 = rows["e4"], rows["e6"]
+        out[task] = {
+            "episodes": e4["successes"] - e6["successes"],
+            "of": e4["episodes"],
+            "per_seed": [e4[f"successes_s{i}"] - e6[f"successes_s{i}"] for i in range(3)],
+        }
+    return out
+
+
+def report(task: str, folder: Path) -> tuple[list[dict], dict]:
+    """Writes one task's results table, verdicts and figures. Returns the table and verdicts."""
     from forceres.viz.results import plot_conditions, plot_noise
 
     reward = yaml.safe_load((REPO_ROOT / "configs/residual.yaml").read_text())["reward"]
-    limit = reward["force_threshold_n"][args.task]
+    limit = reward["force_threshold_n"][task]
 
     def success(r: dict) -> bool:
         return r["success"] == "1"
@@ -88,10 +102,10 @@ def main() -> None:
     def over(r: dict) -> bool:
         return float(r["peak_step_force_n"]) > limit
 
-    perturbed = {c: load(args.folder, f"{args.task}_{c}") for c in NAMES}
-    nominal = {c: load(args.folder, f"{args.task}_{c}_nominal") for c in NAMES}
+    perturbed = {c: load(folder, f"{task}_{c}") for c in NAMES}
+    nominal = {c: load(folder, f"{task}_{c}_nominal") for c in NAMES}
     noisy = {
-        (c, k): perturbed[c] if k == 1 else load(args.folder, f"{args.task}_{c}_k{k:g}")
+        (c, k): perturbed[c] if k == 1 else load(folder, f"{task}_{c}_k{k:g}")
         for c in ("e3", "e4")
         for k in NOISE
     }
@@ -113,7 +127,7 @@ def main() -> None:
             float(np.mean([float(r["mean_force_n"]) for b in blocks for r in b])), 1
         )
         table.append(row)
-    write_csv(args.folder / f"{args.task}_results.csv", table)
+    write_csv(folder / f"{task}_results.csv", table)
     verdicts = {
         "main": judge(perturbed, noisy, success, over),
         "check_without_seen_layouts": judge(
@@ -123,7 +137,7 @@ def main() -> None:
             over,
         ),
     }
-    (args.folder / f"{args.task}_verdicts.json").write_text(json.dumps(verdicts, indent=2) + "\n")
+    (folder / f"{task}_verdicts.json").write_text(json.dumps(verdicts, indent=2) + "\n")
 
     figures = REPO_ROOT / "results/figures"
     plot_conditions(
@@ -133,17 +147,38 @@ def main() -> None:
             (f"Above {limit:g} N, perturbed", {c: count(b, over) for c, b in perturbed.items()}),
         ],
         NAMES,
-        figures / f"results_{args.task}.png",
-        f"Final results on the {args.task}",
+        figures / f"results_{task}.png",
+        f"Final results on the {task}",
     )
     plot_noise(
         {NAMES[c]: {k: count(noisy[c, k], success) for k in NOISE} for c in ("e4", "e3")},
-        figures / f"noise_{args.task}.png",
-        f"Success against sensor noise, perturbed {args.task}",
+        figures / f"noise_{task}.png",
+        f"Success against sensor noise, perturbed {task}",
     )
+    print(task)
     for r in table:
         print(" ".join(f"{v!s:>9}" for v in r.values()))
     print(json.dumps(verdicts, indent=2))
+    return table, verdicts
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("--task", choices=TASKS, help="default: both tasks")
+    p.add_argument("--folder", type=Path, default=REPO_ROOT / "results/m6")
+    args = p.parse_args()
+    if args.task:
+        report(args.task, args.folder)
+        return
+    done = {task: report(task, args.folder) for task in TASKS}
+    tables = {task: table for task, (table, _) in done.items()}
+    write_csv(args.folder / "results.csv", [{"task": t} | r for t in TASKS for r in tables[t]])
+    summary = {task: verdicts for task, (_, verdicts) in done.items()}
+    summary["H3: lead of E4 over E6"] = loss_without_force(tables)
+    (args.folder / "verdicts.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary["H3: lead of E4 over E6"], indent=2))
 
 
 if __name__ == "__main__":

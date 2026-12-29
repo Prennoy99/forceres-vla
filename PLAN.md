@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate) is finished: all 12 runs are trained, and the final plate test (M6b) is done. M7 (C++) is done: the node matches Python and passes the closed-loop check. The knob task is dropped (D-041). The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-29
+**Current milestone:** M0 to M7 are done. M8 (write-up) is next and waits for confirmation. The study covers the drawer and the plate; the knob task is dropped (D-041) · **Last updated:** 2026-12-29
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -25,7 +25,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M5a | Training: drawer | Done | Server |
 | M6a | Evaluation: drawer | Done | Server |
 | M5b | Training: plate (the knob, M5c, is dropped: D-041) | Done | Server |
-| M6 | Full evaluation and analysis | Not started | Server, laptop |
+| M6 | Full evaluation and analysis | Done | Server, laptop |
 | M7 | ROS2 + C++ deployment | Done | Laptop, server |
 | M8 | Write-up | Not started | Laptop |
 
@@ -391,6 +391,18 @@ Noise follow-up (D-036): perturbed tuning episodes, solved of 150 (seeds 0, 1, 2
 - The remaining cause is not known. The policies were trained at k = 1 only; training with varying noise would be the next test, but needs new runs.
 - The estimate of k from the sensor readings is not built, because it only made sense if B or C worked.
 
+**M6 summary, both tasks** (2026-12-29, `forceres-report` without `--task`; all results in `results/m6/results.csv`, verdicts in `results/m6/verdicts.json`):
+
+| Hypothesis | Drawer | Plate | Conclusion |
+| --- | --- | --- | --- |
+| H1: the residual recovers what the VLA loses | Supported, 49 of 70 | Supported, 44 of 63 | Holds on both tasks |
+| H2: fused beats raw at normal noise | Supported, 127 against 106 | Supported, 120 against 98 | Holds on both, narrowly. On the drawer it does not hold without the ten seen layouts |
+| H2: the lead grows with noise | Inconclusive | Inconclusive | At k = 4 the data show the opposite on both |
+| H3: force input matters, most on the drawer | Inconclusive, 18 more with force | Inconclusive, 19 more with force | Not shown. The loss without force is also no larger on the drawer |
+| H4: fewer episodes above the force threshold | Inconclusive, 32 against 20 | Inconclusive, 30 against 18 | Not shown. The data point the other way on both |
+
+Counts are perturbed test episodes, of 150 per condition. The knob is not part of M6 (D-041).
+
 ### M7 · ROS2 + C++ deployment
 - Messages, `sim_bridge` and `residual_controller` with the responsibility split from D-009; Docker image.
 - Parity tests per D-010; closed-loop check per D-011; latency benchmark (p50/p95/p99).
@@ -478,3 +490,5 @@ The physics of all 50 episodes are the same as in the Python run. Of the five ep
 - 2026-12-28: M6b done. On the plate, H1 is supported and H2 narrowly, at normal noise. H3 misses the rule narrowly. Simulator bridge written.
 - 2026-12-29: Knob task dropped (D-041). Closed-loop check on the server started.
 - 2026-12-29: Closed-loop check passed: 37/50 with the C++ node, 36/50 in Python. M7 done. README updated with the plate and the C++ controller.
+- 2026-12-29: Pushed to GitHub (`4ee02f7`). Both CI jobs pass, the ROS job for the first time.
+- 2026-12-29: M6 done: one table and one set of verdicts for both tasks.

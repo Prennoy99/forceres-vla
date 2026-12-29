@@ -59,7 +59,7 @@ The hypotheses and the rules for judging them were written down before the final
 | The correction recovers what the VLA loses | **Supported** | **Supported** | It wins back 49 of 70 lost successes on the drawer and 44 of 63 on the plate |
 | Fused estimates beat raw sensor readings | **Supported, narrowly** | **Supported, narrowly** | 85% against 71% and 80% against 65%, but both pairs of intervals miss each other by less than one point |
 | Fusion helps more as sensor noise grows | **Inconclusive** | **Inconclusive** | The data show the opposite: at 4× noise, fusion falls to 11% and 25%, raw sensors stay at 68% and 60% |
-| Force sensing matters | **Inconclusive** | **Inconclusive** | It is ahead on both tasks, but one drawer seed disagrees and the plate intervals overlap slightly |
+| Force sensing matters, most of all on the drawer | **Inconclusive** | **Inconclusive** | Without force, the policy solves 12 points fewer on the drawer and 13 on the plate. But one drawer seed disagrees and the plate intervals overlap slightly |
 | The correction pushes less hard | **Inconclusive** | **Inconclusive** | It exceeds the force limit more often than the VLA alone: 21% against 13%, and 20% against 12% |
 
 <p align="center">
@@ -137,8 +137,7 @@ raw camera: 13.0 mm   fused: 6.0 mm
 **Rebuild the results.** This recomputes the results, the verdicts and the figures from the recorded test episodes in [results/m6](results/m6):
 
 ```bash
-uv run --no-sync forceres-report --task drawer
-uv run --no-sync forceres-report --task plate
+uv run --no-sync forceres-report
 ```
 
 **Run the tests:**

@@ -3,7 +3,7 @@ import csv
 import pytest
 
 from forceres.eval.verdicts import compare, pooled, widens
-from forceres.scripts.report import load, without_seen
+from forceres.scripts.report import load, loss_without_force, without_seen
 
 
 def of50(*wins):
@@ -45,3 +45,20 @@ def test_report_wants_every_test_episode_once(tmp_path):
         write(wrong)
         with pytest.raises(SystemExit):
             load(tmp_path, "x")
+
+
+def test_loss_without_force_uses_the_main_results_only():
+    def row(condition, physics, noise, wins):
+        seeds = {f"successes_s{i}": w for i, w in enumerate(wins)}
+        out = {"condition": condition, "physics": physics, "noise": noise, "episodes": 150}
+        return out | {"successes": sum(wins)} | seeds
+
+    table = [
+        row("e4", "perturbed", 1.0, (39, 45, 43)),
+        row("e6", "perturbed", 1.0, (44, 34, 31)),
+        row("e4", "nominal", 1.0, (50, 50, 49)),
+        row("e6", "nominal", 1.0, (0, 0, 0)),
+        row("e4", "perturbed", 4.0, (1, 2, 3)),
+    ]
+    expected = {"episodes": 18, "of": 150, "per_seed": [-5, 11, 12]}
+    assert loss_without_force({"drawer": table}) == {"drawer": expected}
