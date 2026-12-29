@@ -29,11 +29,19 @@
   <sub><b>The problem.</b> The same pretrained policy, task and starting layout. With 1.6× table friction, the gripper slips off the plate and the policy never recovers.</sub>
 </p>
 
+<p align="center">
+  <img src="docs/media/plate_corrected.gif" width="720" alt="The same episode twice, with 1.4 times the normal friction. The policy alone slips off the plate and fails; with the learned correction the arm pushes the plate to the stove.">
+  <br>
+  <sub><b>The correction.</b> The same episode with 1.4× friction, without and with the learned correction. It was picked to show a success: over the whole plate test, success rises from 51% to 80%.</sub>
+</p>
+
 Vision-language-action models (VLAs) act on camera images. They can't feel that a drawer is stiffer or a table is rougher than in their training data.
 
 ForceRes-VLA leaves the pretrained VLA frozen and adds a small reinforcement-learning policy on top. That policy never sees an image. It reads a force sensor, joint encoders and an estimate of the object's position, and nudges the VLA's action at every step.
 
 **Success rises from 52% to 85% on a stiffened drawer and from 51% to 80% on a plate with changed weight and friction,** with no loss under normal physics. The sensors are modelled with noise, drift, delay and dropouts, not read from the simulator's ground truth.
+
+The [short report](docs/report.md) explains the method, the results and what didn't work in about seven minutes.
 
 ## Results
 
@@ -91,7 +99,7 @@ flowchart LR
 1. **Base policy.** [`lerobot/smolvla_libero`](https://huggingface.co/lerobot/smolvla_libero) plans 10 steps at a time from two camera views and the instruction. Its weights never change.
 2. **Sensor models.** Force/torque, joint encoders and a 10 Hz object camera, each with realistic faults. One multiplier scales the noise ([configs/sensors.yaml](configs/sensors.yaml)).
 3. **Fusion.** The force pipeline removes gravity and drift and detects contact. An extended Kalman filter combines late, noisy images with contact information. On held-out episodes it cuts the drawer handle's position error from 12.8 mm to 6.6 mm.
-4. **Residual policy.** Soft Actor-Critic learns a correction of at most 30% of the action range. It starts at zero, so training begins from the VLA's own behaviour.
+4. **Residual policy.** Soft Actor-Critic learns a correction of at most 30% of the largest action. It starts at zero, so training begins from the VLA's own behaviour.
 
 The fused estimate against the raw camera, for one drawer episode:
 
@@ -109,7 +117,7 @@ The fusion layer and the residual policy also exist as a C++ node for ROS 2 Jazz
 | Python | 1.95 ms | 3.58 ms |
 
 - **Same results as Python.** On 30 recorded drawer episodes, the largest difference between the corrections is 0.0000011.
-- **Same success in the simulator.** With the C++ node moving the robot, one trained policy solved 37 of 50 drawer episodes with changed physics; the Python version solved 36 of the same 50. Both versions ran side by side for all 9,576 steps, and the largest difference between the corrections was 0.000001 ([data](results/m7/closed_loop)).
+- **Same success in the simulator.** With the C++ node moving the robot, one trained policy solved 37 of 50 drawer episodes with changed physics; the Python version solved 36 of the same 50. Both versions ran side by side for all 9,576 steps, and the largest difference between the corrections was 0.000001 ([data](results/m7/closed_loop)). Contact magnifies even that, so single episodes can end differently ([details](docs/report.md#running-it-as-a-robot-controller)).
 
 Build and test it with Docker. The tests replay recorded episodes and need neither a GPU nor the simulator:
 
@@ -164,7 +172,7 @@ uv run --no-sync forceres-evaluate --test --name drawer_e4 --out results/m6 \
     --runs drawer_fused_s0 drawer_fused_s1 drawer_fused_s2
 ```
 
-Training resumes by itself from the last checkpoint. The trained policies are not in this repository yet, except for one drawer policy in the C++ test data. Repeated training runs don't match exactly, so expect results near the table, not identical to it.
+Training resumes by itself from the last checkpoint. The 24 final policies are in [trained/](trained), so the evaluation also works without training. Repeated training runs don't match exactly, so expect results near the table, not identical to it.
 
 **The stiffened drawer:** 20 to 60 N of dry friction and 0.5 to 4 times the damping, drawn per episode. **The changed plate:** 0.5 to 3 times the weight and 0.5 to 2 times the friction ([configs/perturbations.yaml](configs/perturbations.yaml)). Tuning, checks and the final test use separate episodes. The test episodes were run once.
 
@@ -183,6 +191,7 @@ src/forceres/
   deploy/       link between the simulator and the C++ controller
 ros2_ws/        C++ controller, ROS 2 messages and the simulator bridge
 results/        every recorded table and figure
+trained/        the 24 final policies
 tests/          unit tests, and simulator tests marked "sim"
 ```
 
@@ -195,7 +204,7 @@ The design is documented too: [DECISIONS.md](DECISIONS.md) records each decision
 - [x] Follow-up on fusion at higher sensor noise
 - [x] Plate: 12 training runs and the final test
 - [x] C++ / ROS 2 controller, latency benchmark and closed-loop check
-- [ ] Release of the trained policies
+- [x] Trained policies and [short report](docs/report.md)
 
 ## Limitations
 
