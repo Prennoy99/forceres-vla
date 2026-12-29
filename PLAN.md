@@ -1,6 +1,6 @@
 # Plan
 
-**Current milestone:** M5b (plate) is finished: all 12 runs are trained, and the final plate test (M6b) is done. M7 (C++): the node matches Python and the simulator bridge is written; the closed-loop check on the server is left. The knob task is dropped (D-041). The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-29
+**Current milestone:** M5b (plate) is finished: all 12 runs are trained, and the final plate test (M6b) is done. M7 (C++) is done: the node matches Python and passes the closed-loop check. The knob task is dropped (D-041). The drawer is finished: 12 runs (M5a), final test (M6a) and the noise follow-up (D-036). The repo is public on GitHub and CI is green, so M0 is done · **Last updated:** 2026-12-29
 
 Milestone status and acceptance results. Scope comes from the [technical brief](ForceRes-VLA%20Technical%20Brief.md) as amended by [DECISIONS.md](DECISIONS.md). Updated at the end of every milestone.
 
@@ -26,7 +26,7 @@ M7 runs on the laptop in parallel with training on the GPU server (D-016, D-020)
 | M6a | Evaluation: drawer | Done | Server |
 | M5b | Training: plate (the knob, M5c, is dropped: D-041) | Done | Server |
 | M6 | Full evaluation and analysis | Not started | Server, laptop |
-| M7 | ROS2 + C++ deployment | In progress | Laptop |
+| M7 | ROS2 + C++ deployment | Done | Laptop, server |
 | M8 | Write-up | Not started | Laptop |
 
 ## Milestones
@@ -401,10 +401,10 @@ Noise follow-up (D-036): perturbed tuning episodes, solved of 150 (seeds 0, 1, 2
   - [x] C++ force pipeline, EKF and observation, with a parity test per stage. All stages were written before the first test run, not one after the other as planned.
   - [x] `residual_controller` node, messages (D-039) and the chained parity test. The CI job is written but runs only after the next push.
   - [x] Latency benchmark on the laptop.
-  - [x] `sim_bridge` and `forceres-closed-loop`, written on the laptop. Recorded episodes through the socket, the bridge and the C++ node give the Python corrections (20 ROS tests, 115 Python tests). Not yet run with the simulator.
-  - [ ] Closed-loop check on the server (D-040), after the final plate test.
+  - [x] `sim_bridge` and `forceres-closed-loop`, written on the laptop. Recorded episodes through the socket, the bridge and the C++ node give the Python corrections (20 ROS tests, 115 Python tests).
+  - [x] Closed-loop check on the server (D-040), after the final plate test.
 
-**M7 results so far** (drawer E4, seed 0, laptop i5-8350U):
+**M7 results** (drawer E4, seed 0, laptop i5-8350U):
 
 | Check | Result | Limit (D-010, brief) |
 | --- | --- | --- |
@@ -424,6 +424,17 @@ The tests were checked with wrong settings: a gripper mass off by 0.002% makes 4
 | ROS round trip, with a Python client | 2.44 ms | 3.20 ms | 3.84 ms |
 
 Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably because the CPU does not slow down between steps. The 20 Hz numbers are the realistic ones. Data: `results/m7/`.
+
+**Closed-loop check** (2026-12-29, server, drawer E4 seed 0, perturbed check episodes 20000–20049, D-040):
+
+| Check | Result | Limit |
+| --- | --- | --- |
+| Solved with the C++ node moving the robot | **Pass**, 37/50 (Python: 36/50) | 30–41 |
+| Largest correction difference to Python, 9,576 steps | **Pass**, 1.0e-6 | 1e-4 |
+| Contact flag | Identical at every step | Identical |
+| Same outcome as in the Python run | 45 of 50 | Reported only |
+
+The physics of all 50 episodes are the same as in the Python run. Of the five episodes that end differently, C++ solves three and Python two. As the corrections agree at every step, the C++ node does not explain them. The likely cause is rounding in the VLA, which plans for one robot here and for several at once in the Python run; this was not tested. One trial episode (seed 20000) ran before the full check, to test the setup. All 11 simulator tests and the ROS tests pass on the server.
 
 - **Accept:** parity within tolerance; closed-loop success inside that seed's Python E4 CI; latency table reported.
 
@@ -466,3 +477,4 @@ Without pacing, the medians are 4 to 6 times lower (C++ p99 0.13 ms), probably b
 - 2026-12-28: D-039 and D-040 accepted. Final plate test (M6b) and the simulator bridge started.
 - 2026-12-28: M6b done. On the plate, H1 is supported and H2 narrowly, at normal noise. H3 misses the rule narrowly. Simulator bridge written.
 - 2026-12-29: Knob task dropped (D-041). Closed-loop check on the server started.
+- 2026-12-29: Closed-loop check passed: 37/50 with the C++ node, 36/50 in Python. M7 done. README updated with the plate and the C++ controller.

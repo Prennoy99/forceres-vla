@@ -1,0 +1,19 @@
+{
+  "code_version": "e154add292aa",
+  "wall_clock_s": 487,
+  "episodes": 50,
+  "successes": 37,
+  "python_successes": 36,
+  "python_ci": [
+    0.583,
+    0.825
+  ],
+  "same_outcome": 45,
+  "steps_checked": 9576,
+  "largest_correction_error": 1.043081283569336e-06,
+  "largest_position_error_m": 1.1102230246251565e-15,
+  "contact_mismatches": 0,
+  "success_within_ci": true,
+  "corrections_match": true,
+  "passed": true
+}
